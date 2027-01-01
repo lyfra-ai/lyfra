@@ -6,7 +6,7 @@
 
 Lyfra connects your AI to your phone, so it can see your health, money, calendar and habits, and help you through your day. Ask how you slept, where your money went, or whether you're on track at the gym. Everything stays encrypted on your phone, and a small relay you run yourself passes questions through without storing anything.
 
-![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Platform: Android 10+](https://img.shields.io/badge/platform-Android%2010%2B-3ddc84) ![Status: public beta](https://img.shields.io/badge/status-public%20beta-orange) ![MCP](https://img.shields.io/badge/MCP-80%2B%20tools-7c3aed)
+![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue) ![Platform: Android 10+](https://img.shields.io/badge/platform-Android%2010%2B-3ddc84) ![Status: public beta](https://img.shields.io/badge/status-public%20beta-orange) ![MCP](https://img.shields.io/badge/MCP-80%2B%20tools-7c3aed) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/shubhang)
 
 </div>
 
