@@ -196,7 +196,7 @@ def main():
   <div class="step"><div class="num">6</div><div>
     <h3>In Lyfra: relay address, token, save</h3>
     <ol>
-      <li>In the setup walkthrough this is the <b>Your relay</b> step. Have a relay address? Fill it in now. No relay yet? Tap <b>Skip for now</b> and come back later in <span class="path">Lyfra → Settings → Your AI → AI connection</span>.</li>
+      <li>In the setup walkthrough this is the <b>Your relay</b> step. Have a relay address? Fill it in now. No relay yet? Tap <b>Try free for 2 weeks</b> to use a trial relay for 14 days (it fills in the address and token for you; continue at <b>● Connected</b>), or tap <b>Skip for now</b> and come back later in <span class="path">Lyfra → Settings → Your AI → AI connection</span>.</li>
       <li>In <b>Relay URL</b>, type the relay address exactly (the one you were given, or your own):<span class="addr">__ADDR__</span></li>
       <li>Tap <b>Generate token</b>. A long random token appears in <b>Device token</b>: this phone's own password for the relay.</li>
       <li>Tap <b>Save &amp; sync</b> (in the walkthrough: <b>Save &amp; connect</b>).</li>
@@ -327,9 +327,7 @@ npx wrangler deploy</div>
                     f"--print-to-pdf={pdf}", out_html.as_uri()], check=True, capture_output=True)
     out_html.unlink()
     if RELAY: print("wrote", pdf, "(names a relay: share it privately, it is not part of the repo or website)"); return
-    (ROOT / "website" / "downloads").mkdir(exist_ok=True)
-    shutil.copyfile(pdf, ROOT / "website" / "downloads" / "Lyfra-Install.pdf")  # linked from the website
-    print("wrote", pdf, "and website/downloads/Lyfra-Install.pdf")
+    print("wrote", pdf)  # the website links the shorter quick start instead (tools/build-quickstart-pdf.py)
 
 if __name__ == "__main__":
     main()

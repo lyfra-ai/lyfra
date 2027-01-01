@@ -127,7 +127,7 @@ fun HealthScreen(padding: PaddingValues, openTrends: () -> Unit = {}, openHealth
             Button(onClick = connect) { Text("Allow body data") }
         }
         if (s.daily.isEmpty() && s.sleep.isEmpty()) SectionCard("No health data yet", accent = app.lyfra.ui.theme.Grad.heart) {
-            Muted("1. Fitbit app → You → Settings (gear) → Health Connect → turn on sync for everything.\n2. Tap Connect below and allow all.\n3. Tap Sync now. First sync reads 90 days of history.")
+            Muted("1. In your watch or fitness app (Fitbit, Samsung Health, Google Fit and others), turn on sync to Health Connect. In Fitbit: You → Settings (gear) → Health Connect.\n2. Tap Connect below and allow all.\n3. Tap Sync now. First sync reads 90 days of history.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = connect) { Text("Connect") }
                 OutlinedButton(onClick = { openHealthConnect(ctx) }) { Text("Health Connect") }

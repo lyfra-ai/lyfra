@@ -2,6 +2,15 @@
 
 Notable changes per release. Versions follow [semantic versioning](https://semver.org/); the newest is on top.
 
+## 0.6.6
+
+- Free 2-week trial: **Try free for 2 weeks** on the walkthrough's *Your relay* step and in Settings → AI connection
+  connects your phone to a trial relay, so you can try Lyfra with your AI before setting up your own relay.
+- Recovery card says how HRV and resting heart rate compare in words ("14% below your usual").
+- Setup no longer assumes a Fitbit: the Health Connect step names other watch and fitness apps too.
+- The Screen time step says what to do when Android blocks usage access and the three-dot menu doesn't show.
+- A support link in Settings.
+
 ## 0.6.5 — public beta
 
 First public release.

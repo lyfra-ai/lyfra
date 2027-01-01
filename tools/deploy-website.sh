@@ -23,14 +23,17 @@ got="$("$AS" verify --print-certs "$apk" | awk -F': ' '/certificate SHA-256 dige
 python3 tools/build-site.py
 dl=website/downloads
 rm -f "$dl"/lyfra-*.apk
-cp "$apk" "$dl/lyfra-latest.apk"; cp "$apk" "$dl/$(basename "$apk")"
+cp "$apk" "$dl/lyfra-latest.apk"   # one APK on the site; versioned files live on the repository's releases
 (cd "$dl" && sha256sum lyfra-*.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
 
 # Publish a copy without the build settings and notes (site.json holds the repo owner's name).
 out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 cp -r website/. "$out/"; rm -f "$out/site.json" "$out/README.md"
+# The Pages repository gets its own short README that points at the main repository.
+cp tools/site-readme/README.md "$out/README.md"
 # Last check: nothing personal in what gets published.
-if grep -rliE "shubhang|borkar" "$out"; then echo "Refusing: the owner's name appears in the files above." >&2; exit 1; fi
+# The owner's name may appear only inside the support link he asked for (buymeacoffee.com/shubhang).
+if grep -rioaE ".{0,24}(shubhang|borkar)" "$out" | grep -viE "buymeacoffee\.com/shubhang$"; then echo "Refusing: the owner's name appears in the lines above." >&2; exit 1; fi
 # Pages serves files as they are (no Jekyll), and the site must not be larger than GitHub allows per file.
 touch "$out/.nojekyll"
 [ "$(stat -c %s "$out/downloads/lyfra-latest.apk")" -lt 100000000 ] || { echo "Refusing: the APK is over GitHub's 100 MB file limit." >&2; exit 1; }

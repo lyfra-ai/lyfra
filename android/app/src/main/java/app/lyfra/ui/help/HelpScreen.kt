@@ -59,7 +59,7 @@ object Features {
             "Tap a transaction to change its category. Subscriptions show when each renews; you get a reminder 2 days before, and a warning when you haven't opened that app in 30 days.",
             listOf("What did I spend on food delivery this month?", "Payments to Fresh Catch are fish", "Which subscriptions am I not using?")),
         Feature("❤️", "Health", "Health tab",
-            "Sleep, steps, heart rate, HRV and recovery from Fitbit through Health Connect, plus weigh-ins from your scale. Your health file keeps conditions, allergies, medicines and uploaded reports for your AI to read.",
+            "Sleep, steps, heart rate, HRV and recovery from your watch or fitness app through Health Connect, plus weigh-ins from your scale. Your health file keeps conditions, allergies, medicines and uploaded reports for your AI to read.",
             "Allow Health Connect in Settings → Permissions. Add reports in Health → Health file.",
             listOf("How's my recovery this week?", "Read my latest blood report")),
         Feature("🍽", "Food & water", "Today → Food & water card · Chat tab",

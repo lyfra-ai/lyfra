@@ -28,6 +28,7 @@ mkdir -p "$out/.github/workflows" && cp "$out"/tools/github-workflows/*.yml "$ou
 
 # Account-specific values become placeholders.
 sed -i 's/^id = "[0-9a-f]\{32\}"/id = "<your KV namespace id: npx wrangler kv namespace create UPDATES>"/' "$out/relay/wrangler.toml"
+sed -i 's/^id = "[0-9a-f]\{32\}"/id = "<your KV namespace id>"/' "$out/relay/wrangler.trial.toml"
 sed -i '1,5s/^name = .*/name = "lyfra-relay"/' "$out/relay/wrangler.toml"   # the Worker's name only, not the bindings further down
 sed -i 's#process.env.LYFRA_PRIVATE_REPO || "[^"]*"#process.env.LYFRA_PRIVATE_REPO || "<owner>/<private-repo>"#' "$out/tools/gh-release.mjs"
 grep -q '^name = "PHONE"' "$out/relay/wrangler.toml" || { echo "relay/wrangler.toml lost its PHONE binding" >&2; exit 1; }

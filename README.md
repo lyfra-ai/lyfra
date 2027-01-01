@@ -90,7 +90,7 @@ See [docs/DATA-FLOW.md](docs/DATA-FLOW.md) for exactly where your data lives and
 ### 1. Install the app
 Download the latest APK from [Releases](../../releases), open it on your phone and allow the install. Android 10 or newer. Lyfra isn't on the Play Store.
 
-If Play Protect blocks it ("App blocked to protect your device", common in India because Lyfra reads SMS and notifications), turn off **Scan apps with Play Protect** in the Play Store just for the install, then turn it straight back on. On Android 13+, allow **restricted settings** for Lyfra (Settings → Apps → Lyfra → ⋮) before granting notification access. Step-by-step: [docs/INSTALL.md](docs/INSTALL.md), or the shareable [install guide PDF](docs/Lyfra-Install.pdf).
+If Play Protect blocks it ("App blocked to protect your device", common in India), turn off **Scan apps with Play Protect** in the Play Store just for the install, then turn it straight back on. Play Protect flags Lyfra for two reasons: it reads SMS and notifications, and it isn't on the Play Store, so Google has not reviewed it. Any app installed from a file that asks for these permissions gets the same warning. Lyfra's code is public, and every release lists the APK's checksum and signing fingerprint so you can check the file is the real one. On Android 13+, allow **restricted settings** for Lyfra (Settings → Apps → Lyfra → ⋮) before granting notification access. Step-by-step: [docs/INSTALL.md](docs/INSTALL.md), or the shareable [install guide PDF](docs/Lyfra-Install.pdf).
 
 The setup walkthrough asks for one permission at a time and says why. **Every one is optional**: skip any, change it later in Settings, and the dashboard works with whatever you allow.
 
@@ -116,18 +116,22 @@ Everything stays in an encrypted database on the phone.
 ### 2. Connect your AI (optional, ~10 minutes)
 You deploy your own relay on Cloudflare's free tier, so no one else (including us) is in the middle. No secrets to create: the relay belongs to the first phone that connects.
 
-**Not ready to set one up?** A free 2-week trial is planned and is not switched on in the first release. When a build has it, **Try free for 2 weeks** appears in the same place (the walkthrough's *Your relay* step and Settings → AI connection). It connects your phone to a trial relay run by Lyfra's developer. It stores none of your data, but your AI's questions and your phone's answers pass through it in readable form, so for those two weeks you are trusting its operator; with your own relay nobody else is in between. The trial ends 14 days after your first connection. Its code is in this repository too: [relay/src/trial](relay/src/trial).
+**Not ready to set one up?** From version 0.6.6 there is a free 2-week trial: tap **Try free for 2 weeks** in the same place (the walkthrough's *Your relay* step and Settings → AI connection). It connects your phone to a trial relay run by Lyfra's developer. It stores none of your data, but your AI's questions and your phone's answers pass through it in readable form, so for those two weeks you are trusting its operator; with your own relay nobody else is in between. The trial ends 14 days after your first connection. Its code is in this repository too: [relay/src/trial](relay/src/trial).
+
+You need [Node.js](https://nodejs.org/) (a current LTS version) and a free [Cloudflare account](https://dash.cloudflare.com/sign-up). [Wrangler](https://developers.cloudflare.com/workers/wrangler/), Cloudflare's command-line tool, is installed by `npm install` below. There is nothing to fork: you clone this repository and deploy the relay from your computer to your own Cloudflare account.
 
 ```bash
-git clone https://github.com/<you>/lyfra && cd lyfra/relay
+git clone https://github.com/lyfra-ai/lyfra && cd lyfra/relay
 npm install
 npx wrangler login                          # free Cloudflare account, opens your browser
-npx wrangler kv namespace create UPDATES    # put the id it prints into wrangler.toml
+npx wrangler kv namespace create UPDATES    # prints an id: see the note below
 npx wrangler deploy                         # prints https://lyfra-relay.<you>.workers.dev
 ```
 
+After the fourth command, open `relay/wrangler.toml`, find the line `id = "..."` under `[[kv_namespaces]]`, and replace what is between the quotes with the id that was printed. Then run the last command. `<you>` in the address is the workers.dev name Cloudflare gives your account.
+
 - **Phone, straight away:** Lyfra → Settings → Your AI → AI connection (the setup walkthrough has the same step): type the relay address, tap **Generate token**, then **Save & sync** and wait for **● Connected**.
-- **Claude:** Settings → Connectors → Add custom connector → `https://lyfra-relay.<you>.workers.dev/mcp`, sign in with OAuth, and paste the key from **Copy key** in the app on the page that opens. Assistants without OAuth can use the whole **Copy link** instead. Any MCP-capable assistant works the same way.
+- **Claude:** open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (Settings → Connectors) → **+ Add** → **Add custom connector** → `https://lyfra-relay.<you>.workers.dev/mcp`, sign in with OAuth, and paste the key from **Copy key** in the app on the page that opens. Assistants without OAuth can use the whole **Copy link** instead. Any MCP-capable assistant works the same way. Custom connectors work on every Claude plan, Free included (Free allows one custom connector); see [Claude's guide](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp).
 
 Every step with pictures, the first message to send your AI and troubleshooting: [install and connect guide (PDF)](docs/Lyfra-Install.pdf). Everything Lyfra can do on five pages: [capabilities (PDF)](docs/Lyfra-Capabilities.pdf). Limited keys and local development: [relay/README.md](relay/README.md).
 

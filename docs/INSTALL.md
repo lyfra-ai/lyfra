@@ -21,6 +21,8 @@ The certificate fingerprint must match the one in the release notes.
 
 Lyfra asks for SMS and notification access, so Google Play Protect may block it. In some countries, India included, it shows **"App blocked to protect your device"** with no option to install anyway. This happens to any sideloaded app that asks for these permissions.
 
+**Why it is flagged:** Play Protect flags Lyfra for two reasons: it reads SMS and notifications, and it isn't on the Play Store, so Google has not reviewed it. Any app installed from a file that asks for these permissions gets the same warning. Lyfra's code is public, and every release lists the APK's checksum and signing fingerprint so you can check the file is the real one.
+
 First try the safe way: if the warning has **More details → Install anyway**, use that and leave Play Protect on. Only if there is no such button:
 
 1. Play Store → your profile picture → **Play Protect**.
@@ -54,7 +56,7 @@ On Samsung, Xiaomi, OnePlus, Vivo and Oppo phones, set Lyfra's battery use to **
 
 Lyfra works on its own. To let Claude, ChatGPT or another MCP assistant read your day you need a **relay address**: your own relay (a free Cloudflare Worker, about ten minutes once: see the relay section of the README) or one someone shares with you. The relay only passes messages along and stores nothing about you.
 
-**No relay yet?** A free 2-week trial is planned and is not switched on in the first release; if you don't see a **Try free for 2 weeks** button, follow the steps below. When your build has it, tap **Try free for 2 weeks** on the same screen instead of steps 2 and 3 below. Lyfra connects to a trial relay run by its developer and fills in the address and token for you; continue from step 7. The trial relay stores none of your data, but your AI's questions and your phone's answers pass through it in readable form, so you are trusting its operator for those two weeks. It stops 14 days after your first connection. To move to your own relay later: type its address, tap **Generate token**, tap **Save & sync**, and add the new connector link to your AI.
+**No relay yet?** From version 0.6.6 there is a free 2-week trial: tap **Try free for 2 weeks** on the same screen instead of steps 2 and 3 below. Lyfra connects to a trial relay run by its developer and fills in the address and token for you; continue from step 7. The trial relay stores none of your data, but your AI's questions and your phone's answers pass through it in readable form, so you are trusting its operator for those two weeks. It stops 14 days after your first connection. To move to your own relay later: type its address, tap **Generate token**, tap **Save & sync**, and add the new connector link to your AI.
 
 ### 6. In Lyfra: relay address, token, save
 
@@ -67,7 +69,7 @@ Generate the token once: a new token disconnects your AI until you add the new k
 
 ### 7. In your AI app: add the connector
 
-In Claude (claude.ai or the desktop app): Settings → Connectors → **Add custom connector**. Name it Lyfra, URL = the relay address followed by `/mcp`, sign-in = OAuth, then **Connect**. On the Lyfra sign-in page that opens, paste the key from **Copy key** in the app.
+In Claude (claude.ai or the desktop app): open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) (Settings → Connectors) → **+ Add** → **Add custom connector**. Custom connectors work on every Claude plan, Free included (Free allows one custom connector); see [Claude's guide](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp). Name it Lyfra, URL = the relay address followed by `/mcp`, sign-in = OAuth, then **Connect**. On the Lyfra sign-in page that opens, paste the key from **Copy key** in the app.
 
 The quick way: tap **Copy link** in the app and paste that whole link as the URL with no sign-in. It contains your key, so treat it like a password.
 

@@ -109,7 +109,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         add(Page(
             "Screen time",
             "Usage access gives you screen time per app, unlocks and late-night use, and lets battery drain be estimated per app.",
-            "Stores minutes per app per hour and screen on/off sessions. Never what you do inside apps.",
+            "Stores minutes per app per hour and screen on/off sessions. Never what you do inside apps.\n\nIf Lyfra is greyed out in the list, Android has blocked it. Open App info → ⋮ (top right) → Allow restricted settings, then try again. If the three dots don't show, skip this step and turn it on later in Lyfra's Settings.",
             "Open usage access",
             { device.hasUsageAccess() },
             { Permissions.openUsageAccess(ctx) },
@@ -139,8 +139,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
             { multiLauncher.launch(arrayOf(Manifest.permission.READ_CALENDAR)) },
         ))
         add(Page(
-            "Fitbit via Health Connect",
-            "First, in the Fitbit app: You → Settings → Health Connect → turn sync on for everything. Then connect here and allow all.",
+            "Health Connect",
+            "Lyfra reads sleep, steps and heart rate from Health Connect. First, in your watch or fitness app (Fitbit, Samsung Health, Google Fit and others), turn on sync to Health Connect. Then connect here and allow all.",
             "Stores daily steps, calories, resting HR, HRV, SpO₂, weight, sleep sessions with stages, workouts and hourly heart rate. Reads 90 days of history.",
             "Connect Health Connect",
             { healthGranted },
@@ -206,7 +206,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         if (Build.VERSION.SDK_INT >= 33) add(Page(
             "If Android blocked something",
             "Sideloaded apps sometimes can't get Notification access or SMS until you allow \"restricted settings\". If a toggle was greyed out, fix it here and go back.",
-            "How: App info → ⋮ (top right) → Allow restricted settings. The menu only appears after Android has blocked one request, so it's fine to do this later.",
+            "How: App info → ⋮ (top right) → Allow restricted settings. The three dots only appear after Android has blocked one request. If they don't show, skip this and do it later from Lyfra's Settings.",
             null, null, null,
             secondary = "Open App info" to { Permissions.openAppDetails(ctx) },
         ))

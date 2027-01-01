@@ -6,19 +6,23 @@ It exposes an MCP server with 80+ tools (see `src/mcp/tools/`): reading sleep, a
 
 ## Deploy (free tier, ~5 minutes)
 
+You need [Node.js](https://nodejs.org/) (a current LTS version) and a free [Cloudflare account](https://dash.cloudflare.com/sign-up); `npm install` brings in [Wrangler](https://developers.cloudflare.com/workers/wrangler/).
+
 ```bash
 cd relay
 npm install
 npx wrangler login                          # free Cloudflare account, opens your browser
-npx wrangler kv namespace create UPDATES    # put the id it prints into wrangler.toml
+npx wrangler kv namespace create UPDATES    # prints an id: see the note below
 npx wrangler deploy                         # prints https://lyfra-relay.<you>.workers.dev
 ```
+
+Before deploying, open `relay/wrangler.toml`, find the line `id = "..."` under `[[kv_namespaces]]`, and replace what is between the quotes with the id that was printed.
 
 **Phone, straight away:** Lyfra → Settings → Your AI → AI connection → type the relay address, tap **Generate token**, then **Save & sync**. Settings shows "● Connected".
 
 A relay deployed without secrets **belongs to the first phone that connects** with a generated token (`src/claim.ts`). From then on only that phone's token is accepted, so connect yours right after deploying. The relay keeps a hash of the token, a hash of its connector key and a random signing secret in KV (key `claim`): never the token itself, and nothing about you. To hand the relay to another phone, delete that key (`npx wrangler kv key delete claim --binding UPDATES --remote`) and connect the new phone.
 
-**Assistant:** add a custom MCP connector with `https://lyfra-relay.<you>.workers.dev/mcp` (Claude: Settings → Connectors → Add custom connector), choose OAuth, and on the sign-in page paste the key from **Copy key** in the app. Clients without OAuth can use the whole **Copy link** (`/mcp/<key>`). Then ask things like "How did I sleep this week vs last?" or "Log this lunch" with a photo.
+**Assistant:** add a custom MCP connector with `https://lyfra-relay.<you>.workers.dev/mcp` (Claude: [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → **+ Add** → **Add custom connector**; every Claude plan allows it, Free allows one), choose OAuth, and on the sign-in page paste the key from **Copy key** in the app. Clients without OAuth can use the whole **Copy link** (`/mcp/<key>`). Then ask things like "How did I sleep this week vs last?" or "Log this lunch" with a photo.
 
 ### Setting the secrets yourself (optional)
 

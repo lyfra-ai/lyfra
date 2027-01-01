@@ -32,13 +32,13 @@ body{background:#171717;height:%(h)dpx}
 .ai{font-size:40px;line-height:57px}
 .ai p{margin-bottom:30px}.ai ul{margin:0 0 30px 48px}.ai li{margin-bottom:12px}
 .note{color:#8a8a8a;font-size:29px;margin-top:70px}
-.bar{position:absolute;left:44px;right:44px;bottom:170px;height:140px;border-radius:44px;background:#1f1f1f;border:2px solid #333;
+.bar{position:absolute;left:44px;right:44px;bottom:60px;height:130px;border-radius:44px;background:#1f1f1f;border:2px solid #333;
  display:flex;align-items:center;padding:0 54px;font-size:40px;color:#8a8a8a}
 table{border-collapse:collapse;width:100%%;font-size:40px;line-height:57px}
 td,th{border:2px solid #3a3a3a;padding:20px 20px;text-align:left;vertical-align:top}
 </style>"""
 
-def chat(name, me, ai, h=2211):
+def chat(name, me, ai, h=1500):
     body = CHAT % {"h": h} + f"""<div class=top><div class=m></div>Workout coach</div>
 <div class=wrap><div class=me>{me}</div><div class=ai>{ai}</div><div class=note>AI can make mistakes.</div></div>
 <div class=bar>Ask your AI</div>"""

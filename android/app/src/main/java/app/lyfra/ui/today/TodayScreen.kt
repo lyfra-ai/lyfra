@@ -194,8 +194,8 @@ fun TodayScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val hrv = r.hrvMs; val hrvB = r.hrvBase; val rhr = r.restingHr; val rhrB = r.rhrBase; val slept = r.sleepMin
                         val chips = listOfNotNull(
-                            hrv?.let { "HRV ${it.roundToInt()} ms" + (hrvB?.let { b -> " · ${"%+d".format(((it / b - 1) * 100).roundToInt())}%" } ?: "") to hrvB?.let { b -> it >= b * 0.95 } },
-                            rhr?.let { "Resting HR ${it.roundToInt()}" + (rhrB?.let { b -> " · ${"%+d".format((it - b).roundToInt())} bpm" } ?: "") to rhrB?.let { b -> it <= b + 1 } },
+                            hrv?.let { "HRV ${it.roundToInt()} ms" + (hrvB?.let { b -> " · ${app.lyfra.util.VsUsual.percent(it, b)}" } ?: "") to hrvB?.let { b -> it >= b * 0.95 } },
+                            rhr?.let { "Resting HR ${it.roundToInt()}" + (rhrB?.let { b -> " · ${app.lyfra.util.VsUsual.amount(it, b, "bpm")}" } ?: "") to rhrB?.let { b -> it <= b + 1 } },
                             slept?.let { "Slept ${LyfraTime.hm(it * 60L)} of ${LyfraTime.hm(r.needMin * 60L)}" to (it >= r.needMin - 30) },
                         )
                         chips.forEach { (text, good) ->
@@ -485,11 +485,11 @@ fun TodayScreen(
         if (!hasHealth && !past) SectionCard("Sleep, steps & heart", accent = Grad.heart) {
             if (!vm.healthAvailable) Muted("Health Connect isn't available on this phone.")
             else if (healthGranted == true) {
-                Muted("Connected. Waiting for data from Fitbit. In the Fitbit app: You → Settings → Health Connect → turn sync on for steps, sleep, heart rate, SpO2, HRV, weight, exercise. Then tap Sync now.")
+                Muted("Connected. Waiting for data. In your watch or fitness app (Fitbit, Samsung Health, Google Fit and others), turn on sync to Health Connect for steps, sleep, heart rate, SpO2, HRV, weight and exercise. Then tap Sync now.")
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 OutlinedButton(onClick = { app.lyfra.util.openHealthConnect(ctx) }) { Text("Open Health Connect") }
             } else {
-                Muted("Connect Health Connect to see Fitbit sleep, steps, heart rate and more here.")
+                Muted("Connect Health Connect to see your sleep, steps, heart rate and more here.")
                 Button(onClick = connectHealth) { Text("Connect Health Connect") }
             }
         }

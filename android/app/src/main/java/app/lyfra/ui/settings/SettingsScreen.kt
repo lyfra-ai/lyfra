@@ -165,7 +165,7 @@ fun SettingsScreen(
                     Triple(app.lyfra.work.CollectorRunner.SMS, "Bank & UPI SMS", Permissions.granted(ctx, android.Manifest.permission.READ_SMS)),
                     Triple(app.lyfra.work.CollectorRunner.USAGE, "Screen time", vm.device.hasUsageAccess()),
                     Triple(app.lyfra.work.CollectorRunner.CALENDAR, "Calendar", Permissions.granted(ctx, android.Manifest.permission.READ_CALENDAR)),
-                    Triple(app.lyfra.work.CollectorRunner.HEALTH, "Fitbit / Health Connect", app.lyfra.collectors.health.HealthCollector.isAvailable(ctx)),
+                    Triple(app.lyfra.work.CollectorRunner.HEALTH, "Health Connect", app.lyfra.collectors.health.HealthCollector.isAvailable(ctx)),
                     Triple(app.lyfra.work.CollectorRunner.CALLS, "Calls", Permissions.granted(ctx, android.Manifest.permission.READ_CALL_LOG)),
                     Triple(app.lyfra.work.CollectorRunner.LOCATION, "Location & drives", Permissions.granted(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION)),
                 ).forEach { (key, label, permOk) ->
@@ -966,6 +966,8 @@ private fun <T> PickMenu(current: T, options: List<T>, label: (T) -> String, onP
     }
 }
 
+private const val SUPPORT_URL = "https://buymeacoffee.com/shubhang"
+
 /** Top of Settings: the installed version, whether an update is waiting, and Help. */
 @Composable
 private fun SettingsHeader(openHelp: () -> Unit, openFeedback: () -> Unit) {
@@ -1001,5 +1003,11 @@ private fun SettingsHeader(openHelp: () -> Unit, openFeedback: () -> Unit) {
                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = androidx.compose.ui.graphics.Color.White),
             ) { Text("💬 Feedback") }
         }
+        // Lyfra is free: a small, optional way to thank its developer. Opens in the browser.
+        val supportCtx = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.material3.TextButton(
+            onClick = { runCatching { supportCtx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(SUPPORT_URL)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = androidx.compose.ui.graphics.Color.White),
+        ) { Text("☕ Lyfra is free. Buy me a coffee") }
     }
 }
