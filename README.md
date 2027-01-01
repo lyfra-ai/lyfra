@@ -156,6 +156,10 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Issues labelled *good first issue* are small and self-contained.
 
+## Support
+
+Lyfra is free and open source. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/shubhang).
+
 ## License
 
 Copyright © 2026 Shubhang Borkar. [GNU AGPL v3](LICENSE). You can use, study, change and share Lyfra. If you distribute a modified version or run it as a service, you must publish your changes under the same license.
