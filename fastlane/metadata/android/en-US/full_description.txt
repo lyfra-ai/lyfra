@@ -1,0 +1,20 @@
+Lyfra connects your AI to your phone, so it can see your health, money, calendar and habits, and help you through your day. Ask how you slept, where your money went, or whether you're on track at the gym. Everything stays encrypted on your phone, and a small relay you run yourself passes questions through without storing anything.
+
+Your data stays encrypted on the phone (SQLCipher, keys in the Android Keystore). The assistant asks the phone live through a small relay you run yourself, which passes messages through and stores nothing.
+
+The assistant can also act on it:
+* reminders and nudges written in the coach tone you choose
+* automations the phone runs instantly: do-not-disturb in meetings, a nudge if your steps are low by 6 pm, a pause before Instagram at night
+* a food and water log from meal photos you leave in the Chat tab
+* a health file with your conditions, medicines and lab reports, so advice fits you
+* gym sessions planned from your real week, ticked off on the phone, with personal bests
+* tasks and habits shared with the assistant: reminders that nag until done, streaks, bills from notifications that close when you pay
+* subscriptions found in your payments, with a reminder before each renewal and a warning for apps you don't open
+* a weekly report card, with the assistant's note on your week
+
+In the app itself:
+* Today: your whole day on one page, and any earlier day from the day bar (notifications, meetings, spend, food, workouts, mood)
+* a home-screen widget with your rings, the assistant's notes, tasks, deliveries and trips, plus a Quick Settings tile to send it a note, voice note or photo
+* Help & features: everything Lyfra does, with what to ask
+
+Every permission is optional and explained in the app.

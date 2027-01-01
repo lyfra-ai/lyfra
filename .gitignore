@@ -1,0 +1,29 @@
+# Secrets: never commit
+relay/.secrets
+relay/.keys.json
+relay/.dev.vars
+*.keystore
+*.jks
+keystore.properties
+local.properties
+.env
+.env.*
+
+# Builds and tooling
+android/.gradle/
+android/.kotlin/
+android/build/
+android/**/build/
+android/captures/
+android/.idea/
+*.iml
+*.apk
+*.aab
+relay/node_modules/
+relay/.wrangler/
+*.sqlite
+*.log
+.DS_Store
+
+# Personal notes that stay on this machine
+private/

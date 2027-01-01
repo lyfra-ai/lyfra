@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Lyfra</string>
+    <string name="message_widget_description">Your day in four numbers, and a note from your assistant</string>
+    <string name="widget_description">Sleep, steps, spend and screen time today</string>
+</resources>

@@ -1,0 +1,17 @@
+name: Bank SMS format
+description: An SMS from your bank or card that Lyfra reads wrongly (or not at all)
+labels: ["sms-format"]
+body:
+  - type: input
+    attributes: { label: Bank or card, placeholder: "e.g. HDFC savings, Axis credit card" }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: SMS sample (masked)
+      description: Replace amounts, account/card digits, names and reference numbers with fakes, but keep the exact wording and layout.
+      render: text
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What Lyfra showed, description: "Wrong amount, missing, wrong category, counted as spend…" }
+  - type: textarea
+    attributes: { label: What it should be }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: white only (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.1" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M3.80,7.08 L10.77,2.57 L19.38,6.26 L21.43,14.46 L15.69,21.02 L6.26,19.79 L2.16,12.82 Z M12,12 L10.77,2.57 M12,12 L21.43,14.46 M12,12 L6.26,19.79" />
+    <path android:fillColor="#FFFFFF" android:pathData="M2.62,7.08a1.18,1.18 0,1 0,2.36,0a1.18,1.18 0,1 0,-2.36,0zM9.36,2.57a1.41,1.41 0,1 0,2.83,0a1.41,1.41 0,1 0,-2.83,0zM18.20,6.26a1.18,1.18 0,1 0,2.36,0a1.18,1.18 0,1 0,-2.36,0zM20.02,14.46a1.41,1.41 0,1 0,2.83,0a1.41,1.41 0,1 0,-2.83,0zM14.51,21.02a1.18,1.18 0,1 0,2.36,0a1.18,1.18 0,1 0,-2.36,0zM4.85,19.79a1.41,1.41 0,1 0,2.83,0a1.41,1.41 0,1 0,-2.83,0zM1.22,12.82a0.94,0.94 0,1 0,1.89,0a0.94,0.94 0,1 0,-1.89,0zM9.88,12.00a2.12,2.12 0,1 0,4.24,0a2.12,2.12 0,1 0,-4.24,0z" />
+</vector>

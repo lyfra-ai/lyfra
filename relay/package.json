@@ -1,0 +1,25 @@
+{
+  "name": "lyfra-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply lyfra --local",
+    "db:migrate:remote": "wrangler d1 migrations apply lyfra --remote",
+    "test": "node --import ./test/cloudflare-stub.mjs --import tsx --test --no-warnings test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "stdio": "node --import tsx --no-warnings src/stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261113.1",
+    "@types/node": "22.15.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "wrangler": "4.162.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "lyfra-ai/lyfra",
+  "repo_public": false,
+  "url": "https://lyfra-ai.github.io/",
+  "_note": "repo = the public GitHub repo every Star/code/issues link points to; repo_public=false hides those links (they would 404 until the repo exists and is public). url = where the site is served: GitHub Pages for the lyfra-ai organization (repo lyfra-ai/lyfra-ai.github.io, which must be public on the free plan, so it is created only at launch). The APK is served from this site (downloads/lyfra-latest.apk), copied in by tools/deploy-website.sh at deploy time and never committed here. Own domain later: set it in the Pages repo settings, set url here and rebuild."
+}

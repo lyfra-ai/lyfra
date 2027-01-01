@@ -1,0 +1,53 @@
+# The free 2-week trial relay (src/trial). A separate Worker: deploy it with
+#   npx wrangler deploy -c wrangler.trial.toml
+# on its own Cloudflare account, never next to a personal relay.
+name = "lyfra-trial"
+main = "src/trial/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+preview_urls = false
+
+[vars]
+# "off" closes the whole trial at once (phone links, AI requests, new accounts). Feedback keeps working.
+TRIAL = "on"
+TRIAL_DAYS = "14"
+# Most accounts in their trial at once. Empty = no cap.
+MAX_ACCOUNTS = ""
+# Requests one account's AI may make in a day.
+DAILY_REQUESTS = "2000"
+# New accounts in a day, over everyone. Each costs one storage write; the free plan allows 1,000 writes a day.
+NEW_ACCOUNTS_PER_DAY = "300"
+# Account ids that are cut off (comma-separated).
+REVOKED = ""
+# Where the app's Feedback page reports are filed as issues (needs the GITHUB_TOKEN secret).
+# Use a PRIVATE repository: reports can include the contact details people chose to give.
+FEEDBACK_REPO = ""
+
+# Request logs could hold keys in URLs: keep them off.
+[observability]
+enabled = false
+
+# Nobody's data is stored here: each phone answers its AI over its own live link.
+# KV holds account ids with join times, and feedback kept when GitHub can't be reached.
+# The GATE object holds counters (keyed by a hash of the network address) and used sign-in codes, for an hour to a day.
+#   npx wrangler kv namespace create UPDATES -c wrangler.trial.toml   → put its id below
+[[kv_namespaces]]
+binding = "UPDATES"
+id = "<your KV namespace id>"
+
+[[durable_objects.bindings]]
+name = "PHONE"
+class_name = "PhoneLink"
+
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "Gate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PhoneLink", "Gate"]
+
+# Secrets (npx wrangler secret put NAME -c wrangler.trial.toml):
+#   SHARED_SECRET  64+ random characters; AI sign-in tokens are signed with it (changing it signs every AI out)
+#   DEPLOY_TOKEN   the operator's token for the account list and the kept feedback
+#   GITHUB_TOKEN   optional: fine-grained token with Issues read/write on the feedback repo only

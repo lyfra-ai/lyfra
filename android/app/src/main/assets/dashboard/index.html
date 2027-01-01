@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Lyfra</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#080a1a">
+<style>
+/* Fonts ship with the app (SIL Open Font License): nothing is loaded from the internet. */
+@font-face{font-family:"Montserrat";font-weight:400 800;font-display:swap;src:url(/fonts/montserrat.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:400 500;font-display:swap;src:url(/fonts/jetbrains-mono.woff2) format("woff2")}
+:root{
+  --bg:#080a1a; --card:rgba(26,29,62,.62); --card2:rgba(38,41,84,.55); --line:rgba(255,255,255,.07);
+  --cream:#f4e9d0; --gold:#f2d48c; --lav:#9b98ff; --lav2:#6f6be8; --ink:#e7e8ff; --mute:#8d90c2; --dim:#5d6096;
+  --good:#7ee0b5; --warn:#f6a87c;
+  --display:"Barlow Condensed","Montserrat",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"Montserrat",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;
+  background-image:radial-gradient(1200px 600px at 50% -10%,rgba(111,107,232,.35),transparent 60%),radial-gradient(900px 500px at 100% 100%,rgba(80,60,180,.18),transparent 60%)}
+.app{height:100vh;display:flex;flex-direction:column;padding:1.6vh 1.6vw;gap:1.4vh}
+header{display:flex;align-items:center;gap:1.2vw}
+.brand{display:flex;align-items:center;gap:.6vw;font-family:var(--display);font-weight:700;letter-spacing:.1em;color:var(--cream);font-size:clamp(14px,1.3vw,26px);text-transform:uppercase}
+.brand .logo{width:1.75em;height:1.75em;border-radius:.42em;box-shadow:0 0 18px rgba(129,140,248,.45)}
+.tabs{margin-left:auto;display:flex;gap:.3vw;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:.35vh .35vw}
+.tabs button{all:unset;cursor:pointer;font-family:var(--mono);font-size:clamp(11px,.8vw,16px);color:var(--mute);padding:.6vh 1.1vw;border-radius:999px}
+.tabs button.on{background:var(--gold);color:#2a2410;font-weight:700;box-shadow:0 0 16px rgba(242,212,140,.35)}
+.tools{display:flex;gap:.4vw}
+.tools button{all:unset;cursor:pointer;font-family:var(--mono);font-size:clamp(10px,.7vw,14px);color:var(--mute);border:1px solid var(--line);padding:.5vh .8vw;border-radius:999px}
+.tools button.on{color:var(--gold);border-color:rgba(242,212,140,.4)}
+.clock{font-family:var(--mono);color:var(--mute);font-size:clamp(11px,.8vw,16px);text-align:right;line-height:1.3}
+.clock b{color:var(--ink);font-size:1.3em}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;gap:1.2vh 1vw;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(0,1fr)}
+.view.on{display:grid;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.1vw;min-height:0;overflow:hidden;position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:1vh}
+.lbl{display:flex;align-items:center;gap:.5vw;font-family:var(--mono);font-size:clamp(9px,.68vw,14px);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.lbl .ic{width:1.7em;height:1.7em;border-radius:.5em;background:rgba(155,152,255,.14);display:grid;place-items:center;font-size:1em}
+.lbl .r{margin-left:auto;letter-spacing:.04em;text-transform:none;color:var(--dim)}
+.big{font-family:var(--display);color:var(--cream);font-weight:700;letter-spacing:0;line-height:.95;font-size:clamp(32px,3.5vw,76px)}
+.big small{font-size:.42em;color:var(--mute);font-weight:400;margin-left:.15em}
+.muted{color:var(--mute);font-size:clamp(11px,.78vw,16px)}
+.dim{color:var(--dim)}
+.row{display:flex;align-items:center;gap:.8vw}
+.grow{flex:1;min-width:0}
+.bar{height:.7vh;min-height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--lav2),var(--lav))}
+.bar.gold i{background:linear-gradient(90deg,#c9a85a,var(--gold))}
+.bar.over i{background:linear-gradient(90deg,#d77a55,var(--warn))}
+.list{display:flex;flex-direction:column;gap:.9vh;overflow:hidden;font-size:clamp(11px,.85vw,18px)}
+.item{display:flex;align-items:center;gap:.7vw;min-width:0}
+.item .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.item .w{font-family:var(--mono);color:var(--mute);font-size:.85em;white-space:nowrap}
+.dot{width:1.05em;height:1.05em;border-radius:50%;border:1.5px solid var(--dim);flex:none}
+.dot.done{background:var(--lav);border-color:var(--lav);box-shadow:0 0 10px rgba(155,152,255,.6)}
+.item.done .t{color:var(--dim);text-decoration:line-through}
+.sec{font-family:var(--mono);font-size:clamp(8px,.6vw,12px);letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin-top:.4vh}
+.pill{font-family:var(--mono);font-size:.75em;padding:.15em .6em;border-radius:99px;background:rgba(155,152,255,.15);color:var(--lav)}
+.pill.gold{background:rgba(242,212,140,.14);color:var(--gold)}
+.empty{color:var(--dim);font-size:clamp(11px,.8vw,16px);font-style:italic}
+.hero .date{font-family:var(--display);font-weight:700;color:var(--cream);font-size:clamp(64px,8.2vw,180px);line-height:.82;letter-spacing:.005em;text-shadow:0 0 40px rgba(244,233,208,.15)}
+.hero h2{font-family:var(--display);font-weight:600;letter-spacing:.01em;color:var(--ink);font-size:clamp(18px,1.6vw,34px)}
+.ring{position:relative;flex:none}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .in b{font-family:var(--display);color:var(--cream);font-size:clamp(20px,2.2vw,46px);font-weight:700;letter-spacing:0;line-height:1}
+.ring .in span{display:block;font-family:var(--mono);font-size:clamp(8px,.55vw,11px);color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.glass{width:3.2vw;min-width:34px;height:100%;max-height:14vh;border:2px solid rgba(255,255,255,.25);border-top:none;border-radius:0 0 12px 12px;position:relative;overflow:hidden;flex:none}
+.glass i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#dfe1ff,#a9b2ff);box-shadow:0 -4px 18px rgba(169,178,255,.6);transition:height 1s}
+.bars{display:flex;align-items:flex-end;gap:.35vw;height:100%;min-height:40px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4vh;height:100%;justify-content:flex-end}
+.bars div i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#c9a85a,#7a6634);min-height:3px}
+.bars div.now i{background:linear-gradient(180deg,var(--cream),#bfae84);box-shadow:0 0 12px rgba(244,233,208,.4)}
+.bars div span{font-family:var(--mono);font-size:clamp(8px,.55vw,11px);color:var(--dim)}
+.fill{flex:1;min-height:0}
+.face{display:block;overflow:visible}
+.scenes{grid-column:span 12;grid-row:span 2;position:relative;min-height:0}
+.scene{position:absolute;inset:0;display:none;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:1.2vh 1vw}
+.scene.on{display:grid;animation:fade .6s ease}
+.sdots{display:flex;gap:.5vw;margin-left:2vw}
+.sdots button{all:unset;cursor:pointer;color:var(--dim);font-family:var(--mono);font-size:clamp(8px,.62vw,12px);padding:.1em .7em;border-radius:99px;border:1px solid transparent}
+.sdots button.on{color:var(--gold);border-color:rgba(242,212,140,.35)}
+.sdots .prog{display:inline-block;width:0;height:2px;background:var(--gold);vertical-align:middle;margin-left:.4em}
+.heads{display:flex;flex-wrap:wrap;gap:.4vw;margin:.6vh 0}
+.chip{font-size:clamp(10px,.72vw,15px);padding:.3em .8em;border-radius:99px;background:rgba(155,152,255,.14);color:var(--ink);border:1px solid rgba(155,152,255,.25);white-space:nowrap}
+.chip.warn{background:rgba(246,168,124,.13);border-color:rgba(246,168,124,.35);color:#ffd9c4}
+.chip.good{background:rgba(126,224,181,.1);border-color:rgba(126,224,181,.3);color:#c9f5e2}
+.days14{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:stretch}
+.days14 div{border-radius:6px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;justify-content:flex-end;padding:3px;min-height:0;overflow:hidden}
+.days14 div.on{background:linear-gradient(180deg,rgba(155,152,255,.55),rgba(111,107,232,.25));box-shadow:0 0 10px rgba(155,152,255,.35)}
+.days14 div span{font-family:var(--mono);font-size:clamp(7px,.5vw,10px);color:var(--mute);text-align:center}
+.days14 div b{font-size:clamp(7px,.5vw,10px);color:var(--ink);font-weight:600;line-height:1.1;writing-mode:vertical-rl;transform:rotate(180deg);margin:auto;max-height:80%;overflow:hidden}
+.tl{position:relative;height:1.6vh;min-height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.tl i{position:absolute;top:0;bottom:0;border-radius:3px}
+.bars.hours div span{font-size:clamp(6px,.45vw,9px)}
+.ex .t small{color:var(--mute);font-weight:400}
+.ex.done .t{color:var(--ink);text-decoration:none}
+.nutr{display:grid;grid-template-columns:1fr 1fr;gap:1vh 1.2vw}
+.nutr .n .row{font-size:clamp(10px,.72vw,15px)}
+.nutr .n .row b{font-weight:600;color:var(--ink)}
+.nutr .n .row span{margin-left:auto;font-family:var(--mono);color:var(--mute);font-size:.9em}
+.nutr .n.mine .row span{color:var(--gold)}
+.moodweek{display:flex;justify-content:space-between;gap:.2vw}
+.moodweek div{display:flex;flex-direction:column;align-items:center;gap:.3vh}
+.moodweek span{font-family:var(--mono);font-size:clamp(8px,.55vw,11px);color:var(--dim)}
+.money .v{filter:none;transition:filter .3s}
+body.private .money .v,body.private .money .list{filter:blur(14px)}
+/* week */
+.cal{display:grid;grid-template-columns:3.2vw repeat(7,1fr);grid-template-rows:auto 1fr;gap:0 .4vw;height:100%;min-height:0}
+.cal .hd{text-align:center;padding-bottom:.8vh}
+.cal .hd b{display:block;font-family:var(--display);font-size:clamp(20px,2vw,42px);color:var(--ink);font-weight:700}
+.cal .hd span{font-family:var(--mono);font-size:clamp(8px,.6vw,12px);color:var(--dim);letter-spacing:.14em}
+.cal .hd.today b{color:var(--gold)}
+.cal .col{position:relative;border-left:1px solid var(--line);min-height:0}
+.cal .col.today{background:linear-gradient(180deg,rgba(242,212,140,.05),transparent)}
+.cal .hours{position:relative}
+.cal .hours span{position:absolute;right:.4vw;font-family:var(--mono);font-size:clamp(8px,.55vw,11px);color:var(--dim);transform:translateY(-50%)}
+.ev{position:absolute;left:3px;right:3px;border-radius:8px;padding:.4vh .4vw;background:rgba(111,107,232,.28);border:1px solid rgba(155,152,255,.35);overflow:hidden;font-size:clamp(9px,.65vw,13px);line-height:1.2}
+.ev b{display:block;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev span{font-family:var(--mono);color:var(--mute);font-size:.85em}
+.ev.past{opacity:.45}
+.nowline{position:absolute;left:0;right:0;height:2px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.allday{font-size:clamp(8px,.6vw,12px);color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat{display:flex;align-items:baseline;gap:.6vw;padding:.9vh 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border:none}
+.stat .k{flex:1;color:var(--mute);font-size:clamp(11px,.8vw,17px)}
+.stat .v{font-family:var(--display);color:var(--cream);font-size:clamp(20px,1.8vw,38px);font-weight:700;display:inline-flex;align-items:center;gap:.3em}
+.stat .d{font-family:var(--mono);font-size:clamp(9px,.65vw,13px);min-width:5.5em;text-align:right}
+.up{color:var(--good)} .down{color:var(--warn)}
+/* year */
+.grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;height:100%;min-height:0}
+.grid i{border-radius:3px;background:rgba(255,255,255,.06)}
+.grid i.t{outline:2px solid var(--gold);outline-offset:1px}
+.seg{display:flex;gap:.3vw}
+.seg button{all:unset;cursor:pointer;font-family:var(--mono);font-size:clamp(9px,.65vw,13px);color:var(--mute);padding:.3vh .7vw;border-radius:99px;border:1px solid var(--line)}
+.seg button.on{background:rgba(155,152,255,.2);color:var(--ink);border-color:rgba(155,152,255,.4)}
+svg text{font-family:var(--mono)}
+.foot{font-family:var(--mono);font-size:clamp(8px,.6vw,12px);color:var(--dim);display:flex;gap:1vw}
+.foot .r{margin-left:auto}
+#gate{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:10vw}
+#gate.on{display:grid}
+#gate h1{font-family:var(--display);font-weight:800;color:var(--cream);font-size:clamp(28px,3vw,60px);margin-bottom:2vh}
+/* phones and narrow windows: one column, scroll */
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;padding:14px}
+  header{flex-wrap:wrap}
+  .tabs{margin-left:0;order:3;width:100%;justify-content:center}
+  main{flex:none}
+  .view{position:static;grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+  .view>.card{grid-column:span 2 !important;grid-row:auto !important;min-height:150px}
+  .view>.card.half{grid-column:span 1 !important}
+  .view>.card.half:last-child{grid-column:span 2 !important}
+  .scenes{grid-column:span 2 !important;grid-row:auto !important}
+  .scene{position:static;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:auto;gap:12px;margin-bottom:12px}
+  .scene::before{content:attr(data-t);grid-column:span 2;font-family:var(--display);font-weight:700;font-size:22px;color:var(--cream);margin-top:8px}
+  .scene>.card{grid-column:span 2 !important;grid-row:auto !important;min-height:150px}
+  .scene>.card.half{grid-column:span 1 !important}
+  .scene>.card.half:last-child{grid-column:span 2 !important}
+  .sdots{display:none}
+  .cal{min-height:640px}
+  .grid{min-height:160px}
+  .glass{max-height:110px;height:110px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><svg class="logo" viewBox="20 20 68 68" aria-hidden="true"><rect x="20" y="20" width="68" height="68" rx="15" fill="#1E1B4B"/><path stroke="#818CF8" stroke-width="1.2" stroke-linejoin="round" fill="none" d="M38.00,44.40 L51.60,35.60 L68.40,42.80 L72.40,58.80 L61.20,71.60 L42.80,69.20 L34.80,55.60 Z M54,54 L51.60,35.60 M54,54 L72.40,58.80 M54,54 L42.80,69.20"/><path fill="#FFFFFF" d="M36.00,44.40a2.00,2.00 0,1 0,4.00,0a2.00,2.00 0,1 0,-4.00,0zM49.20,35.60a2.40,2.40 0,1 0,4.800,0a2.40,2.40 0,1 0,-4.80,0zM66.40,42.80a2.00,2.00 0,1 0,4.00,0a2.00,2.00 0,1 0,-4.00,0zM70.00,58.80a2.40,2.40 0,1 0,4.80,0a2.40,2.40 0,1 0,-4.80,0zM59.20,71.60a2.00,2.00 0,1 0,4.00,0a2.00,2.00 0,1 0,-4.00,0zM40.40,69.20a2.40,2.40 0,1 0,4.80,0a2.40,2.40 0,1 0,-4.80,0zM33.20,55.60a1.60,1.60 0,1 0,3.20,0a1.60,1.60 0,1 0,-3.20,0z"/><path fill="#F472B6" d="M50.40,54.00a3.60,3.60 0,1 0,7.20,0a3.60,3.60 0,1 0,-7.20,0z"/></svg>Lyfra</div>
+    <nav class="tabs" id="tabs">
+      <button data-v="today" class="on">☀ Today</button>
+      <button data-v="week">▦ Week</button>
+      <button data-v="year">◎ Year</button>
+    </nav>
+    <div class="tools">
+      <button id="bPriv" title="Hide money (M)">₹ hide</button>
+      <button id="bCycle" title="Rotate Today's screens every 20 s (C)">⟳ rotate</button>
+    </div>
+    <div class="clock" id="clock"></div>
+  </header>
+  <main>
+    <!-- TODAY -->
+    <section class="view on" id="v-today">
+      <div class="card hero" style="grid-column:span 5;grid-row:span 1">
+        <div class="row" style="align-items:flex-start">
+          <div class="grow">
+            <div class="date" id="hDate"></div>
+            <h2 id="hHello"></h2>
+            <div class="muted" id="hNext" style="margin-top:.6vh"></div>
+          </div>
+          <div class="ring" id="hRing"></div>
+        </div>
+        <div class="fill"></div>
+        <div class="heads" id="heads"></div>
+        <div class="muted" id="hWx"></div>
+        <div class="row muted"><span id="hYear" class="grow"></span><span id="hMonth" class="dim"></span></div>
+        <div class="bar gold"><i id="hYearBar"></i></div>
+      </div>
+      <div class="card" style="grid-column:span 4">
+        <div class="lbl"><span class="ic">◷</span>Today's plan<span class="r" id="planN"></span></div>
+        <div class="list" id="plan"></div>
+      </div>
+      <div class="card" style="grid-column:span 3">
+        <div class="lbl"><span class="ic">☰</span>The list<span class="r" id="todoN"></span></div>
+        <div class="list" id="todos"></div>
+      </div>
+
+      <div class="scenes" id="scenes">
+      <div class="scene on" data-s="body" data-t="Body &amp; food">
+      <div class="card half" style="grid-column:span 2">
+        <div class="lbl"><span class="ic">💧</span>Water</div>
+        <div class="row fill" style="align-items:stretch">
+          <div class="glass"><i id="wFill"></i></div>
+          <div style="align-self:flex-end"><div class="big" id="wBig"></div><div class="muted" id="wSub"></div></div>
+        </div>
+      </div>
+      <div class="card half" style="grid-column:span 2">
+        <div class="lbl"><span class="ic">☾</span>Sleep<span class="r" id="sAvg"></span></div>
+        <div class="row"><div class="big" id="sBig"></div><div class="muted grow" id="sSub" style="text-align:right"></div></div>
+        <div class="fill"><div class="bars" id="sBars"></div></div>
+      </div>
+      <div class="card half" style="grid-column:span 2">
+        <div class="lbl"><span class="ic">👟</span>Move</div>
+        <div class="row fill" style="justify-content:center"><div class="ring" id="mRing"></div></div>
+        <div class="muted" id="mSub" style="text-align:center"></div>
+      </div>
+      <div class="card half" style="grid-column:span 2">
+        <div class="lbl"><span class="ic">▯</span>Screen</div>
+        <div class="big" id="scBig"></div>
+        <div class="muted" id="scSub"></div>
+        <div class="fill"><div class="bars" id="scBars"></div></div>
+      </div>
+      <div class="card" style="grid-column:span 4;grid-row:span 2">
+        <div class="lbl"><span class="ic">🍽</span>Food &amp; nutrients<span class="r" id="fN"></span></div>
+        <div class="row"><div class="big" id="fBig"></div><div class="grow"></div><div class="muted" id="fOut" style="text-align:right"></div></div>
+        <div id="nutr" class="nutr"></div>
+        <div class="muted dim" id="nutrNote" style="font-size:clamp(9px,.62vw,12px)"></div>
+        <div class="list fill" id="meals" style="font-size:clamp(10px,.75vw,15px)"></div>
+      </div>
+      <div class="card" style="grid-column:span 3">
+        <div class="lbl"><span class="ic">↻</span>Streaks<span class="r">days in a row</span></div>
+        <div class="list" id="streaks"></div>
+      </div>
+      <div class="card money" style="grid-column:span 3">
+        <div class="lbl"><span class="ic">₹</span>Money<span class="r" id="moneyR"></span></div>
+        <div class="row"><div><div class="big v" id="spToday"></div><div class="muted">spent today</div></div><div class="grow"></div>
+          <div style="text-align:right"><div class="big v" id="spMonth" style="font-size:clamp(20px,2vw,44px)"></div><div class="muted" id="spMonthSub"></div></div></div>
+        <div class="bar" id="budgetWrap"><i id="budgetBar"></i></div>
+        <div class="list" id="cats" style="font-size:clamp(10px,.75vw,15px)"></div>
+      </div>
+      <div class="card half" style="grid-column:span 2">
+        <div class="lbl"><span class="ic">☺</span>Mood</div>
+        <div class="row"><div id="moodBig"></div><div><div class="big" id="moodWord" style="font-size:clamp(18px,1.5vw,32px)"></div><div class="muted" id="moodSub"></div></div></div>
+        <div class="fill"></div>
+        <div class="moodweek" id="moodWeek"></div>
+      </div>
+
+      </div>
+
+      <div class="scene" data-s="training" data-t="Training">
+        <div class="card" style="grid-column:span 5;grid-row:span 2">
+          <div class="lbl"><span class="ic">🏋</span><span id="gName">Today's session</span><span class="r" id="gProg"></span></div>
+          <div class="muted" id="gNote"></div>
+          <div class="list fill" id="gEx"></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">♥</span>Recovery</div>
+          <div class="row fill"><div class="ring" id="rRing"></div><div class="grow muted" id="rStats" style="line-height:1.6"></div></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">▦</span>Last 14 days<span class="r" id="g14n"></span></div>
+          <div class="days14 fill" id="g14"></div>
+          <div class="row" id="gOver" style="flex-wrap:wrap;gap:.4vw"></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">⚡</span>Activity this week<span class="r" id="exN"></span></div>
+          <div class="list fill" id="exList"></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">❤</span>Heart &amp; energy</div>
+          <div class="list" id="heart" style="gap:1.3vh"></div>
+        </div>
+      </div>
+
+      <div class="scene" data-s="day" data-t="Your day">
+        <div class="card" style="grid-column:span 4;grid-row:span 2">
+          <div class="lbl"><span class="ic">◷</span>Meetings<span class="r" id="mtN"></span></div>
+          <div class="row"><div class="big" id="mtBig"></div><div class="muted grow" id="mtSub"></div></div>
+          <div class="list fill" id="mtList"></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">🚗</span>On the move<span class="r" id="trN"></span></div>
+          <div class="row"><div class="big" id="trBig"></div><div class="muted grow" id="trSub"></div></div>
+          <div class="list" id="trList"></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">⌂</span>Where you've been<span class="r" id="plN"></span></div>
+          <div class="tl" id="plBar"></div>
+          <div class="list fill" id="plList"></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">☏</span>Calls</div>
+          <div class="row"><div class="big" id="clBig"></div><div class="muted grow" id="clSub"></div></div>
+          <div class="fill"><div class="bars" id="clBars"></div></div>
+        </div>
+        <div class="card" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">↔</span>Distance this week<span class="r" id="kmN"></span></div>
+          <div class="fill"><div class="bars" id="kmBars"></div></div>
+        </div>
+      </div>
+
+      <div class="scene" data-s="phone" data-t="Phone">
+        <div class="card" style="grid-column:span 6">
+          <div class="lbl"><span class="ic">▯</span>Screen time by hour<span class="r" id="shN"></span></div>
+          <div class="fill"><div class="bars hours" id="shBars"></div></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">🔓</span>Pickups</div>
+          <div class="big" id="ulBig"></div>
+          <div class="muted" id="ulSub" style="line-height:1.6"></div>
+        </div>
+        <div class="card" style="grid-column:span 3;grid-row:span 2">
+          <div class="lbl"><span class="ic">★</span>Top apps today</div>
+          <div class="list fill" id="apps"></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">🔔</span>Notifications<span class="r" id="ntN"></span></div>
+          <div class="list fill" id="ntList"></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">♫</span>Media &amp; photos</div>
+          <div class="list" id="media" style="gap:1.3vh"></div>
+        </div>
+        <div class="card" style="grid-column:span 3">
+          <div class="lbl"><span class="ic">▤</span>Screen this week</div>
+          <div class="fill"><div class="bars" id="sc7"></div></div>
+        </div>
+      </div>
+
+      <div class="scene" data-s="money" data-t="Money &amp; nudges">
+        <div class="card money" style="grid-column:span 4;grid-row:span 2">
+          <div class="lbl"><span class="ic">₹</span>Recent spends</div>
+          <div class="list fill" id="txList"></div>
+        </div>
+        <div class="card money" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">◔</span>This month</div>
+          <div class="row"><div class="big v" id="mnBig"></div><div class="muted grow" id="mnSub" style="text-align:right"></div></div>
+          <div class="bar" id="mnBarW"><i id="mnBar"></i></div>
+          <div class="muted" id="mnPace"></div>
+        </div>
+        <div class="card money" style="grid-column:span 4">
+          <div class="lbl"><span class="ic">↻</span>Bills coming up<span class="r">next 14 days</span></div>
+          <div class="list fill" id="subs"></div>
+        </div>
+        <div class="card" style="grid-column:span 8">
+          <div class="lbl"><span class="ic">✦</span>From your AI today</div>
+          <div class="list fill" id="ins"></div>
+        </div>
+      </div>
+      </div>
+</section>
+
+    <!-- WEEK -->
+    <section class="view" id="v-week">
+      <div class="card" style="grid-column:span 9;grid-row:span 3">
+        <div class="lbl"><span class="ic">▦</span><span id="wkTitle">This week</span><span class="r">from your calendar</span></div>
+        <div class="fill" id="cal"></div>
+      </div>
+      <div class="card" style="grid-column:span 3;grid-row:span 3">
+        <div class="lbl"><span class="ic">∑</span>The week in numbers<span class="r">vs last week</span></div>
+        <div id="wkStats" class="fill" style="overflow:hidden"></div>
+      </div>
+    </section>
+
+    <!-- YEAR -->
+    <section class="view" id="v-year">
+      <div class="card" style="grid-column:span 5;grid-row:span 2">
+        <div class="lbl"><span class="ic">◎</span>Life wheel<span class="r">last 30 days vs your goals</span></div>
+        <div class="fill" id="wheel"></div>
+        <div class="muted" id="wheelNote"></div>
+      </div>
+      <div class="card" style="grid-column:span 7;grid-row:span 2">
+        <div class="lbl"><span class="ic">✦</span>Your goals<span class="r">how often you hit each, last 30 days</span></div>
+        <div class="fill" id="map"></div>
+      </div>
+      <div class="card" style="grid-column:span 12;grid-row:span 1">
+        <div class="row">
+          <div class="lbl grow"><span class="ic">▤</span><span id="yrTitle"></span><span class="r" id="yrN"></span></div>
+          <div class="seg" id="yrSeg"><button data-m="steps" class="on">Steps</button><button data-m="sleep">Sleep</button><button data-m="mood">Mood</button><button data-m="logged">Food logged</button><button data-m="workout">Workouts</button></div>
+        </div>
+        <div class="fill"><div class="grid" id="yrGrid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div class="foot"><span id="foot"></span><span class="sdots" id="sdots"></span><span class="r">← → tabs · ↑ ↓ screens · M hide money · C rotate</span></div>
+</div>
+<div id="gate"><div><h1>Open the link from Lyfra</h1><p class="muted">On your phone: Lyfra → Settings → TV dashboard. The link carries a private key; this page shows nothing without it.</p></div></div>
+
+<script>
+"use strict";
+const TZ = "Asia/Kolkata";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, d = 0) => n == null || isNaN(n) ? "–" : Number(n).toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d });
+const hm = (min) => min == null ? "–" : `${Math.floor(min / 60)}h ${String(Math.round(min % 60)).padStart(2, "0")}m`;
+const hrs = (min) => min == null ? "–" : (min / 60).toFixed(1);
+const clock = (ms) => new Intl.DateTimeFormat("en-IN", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(ms).replace(" ", "").toLowerCase();
+const dayName = (iso, f = "short") => new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", weekday: f }).format(new Date(iso + "T00:00:00Z"));
+const addDays = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const istParts = (ms) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(ms).map((x) => [x.type, x.value])); return +p.hour * 60 + +p.minute; };
+const rupees = (paise) => "₹" + fmt(Math.round((paise ?? 0) / 100));
+// Mood as a drawn face in the dashboard's own line style (1 rough … 5 great); null = not rated (dashed ring).
+const MOOD_COL = ["#5d6096", "#f6a87c", "#f0b89a", "#b7b5ff", "#e8dcae", "#f2d48c"];
+function face(mood, size) {
+  const s = size, c = MOOD_COL[mood || 0], w = Math.max(1.5, s * .055), r = s / 2 - w;
+  if (!mood) return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${w * 1.2} ${w * 1.8}"/></svg>`;
+  const bend = (mood - 3) * s * .085, my = s * .64 - bend * .35, mx = s * .2;
+  const glow = mood >= 4 ? `filter:drop-shadow(0 0 ${s * .12}px ${c}88)` : "";
+  return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="${glow}">
+    <circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="${c}14" stroke="${c}" stroke-width="${w}"/>
+    <circle cx="${s * .37}" cy="${s * .41}" r="${w * .95}" fill="${c}"/><circle cx="${s * .63}" cy="${s * .41}" r="${w * .95}" fill="${c}"/>
+    <path d="M ${s / 2 - mx} ${my} Q ${s / 2} ${my + bend * 2} ${s / 2 + mx} ${my}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/></svg>`;
+}
+const MOOD_WORD = ["", "rough", "low", "okay", "good", "great"];
+
+// The key arrives after # (never sent to the server in the URL); keep it, then hide it from the screen.
+let key = new URLSearchParams(location.hash.slice(1)).get("k");
+if (key) { localStorage.setItem("lyfra_k", key); history.replaceState(null, "", location.pathname); } else key = localStorage.getItem("lyfra_k");
+
+let D = null, view = "today", yrMetric = "steps", cycle = localStorage.getItem("lyfra_cycle") === "1";
+if (localStorage.getItem("lyfra_priv") === "1") document.body.classList.add("private");
+
+function ring(el, frac, big, small, size, color) {
+  const s = size || Math.max(70, Math.min(window.innerWidth * 0.075, 150)), w = s * 0.09, r = (s - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac || 0));
+  el.style.width = el.style.height = s + "px";
+  el.innerHTML = `<svg width="${s}" height="${s}"><defs><linearGradient id="g${el.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color || "#f2d48c"}"/><stop offset="1" stop-color="${color ? "#6f6be8" : "#c9a85a"}"/></linearGradient></defs>
+    <circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="${w}"/>
+    <circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="url(#g${el.id})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" style="filter:drop-shadow(0 0 6px rgba(242,212,140,.45))"/></svg>
+    <div class="in"><div><b>${big}</b><span>${small}</span></div></div>`;
+}
+
+function byDay(rows, f) { const m = {}; for (const r of rows || []) m[r.d] = f ? f(r) : r; return m; }
+
+function model() {
+  const g = Object.fromEntries((D.goals || []).map((x) => [x.metric, x.target]));
+  const H = byDay(D.health), S = byDay(D.sleep), F = byDay(D.food), M = byDay(D.mood), P = byDay(D.spend), SC = byDay(D.screen), W = byDay(D.workouts);
+  return { g, H, S, F, M, P, SC, W };
+}
+
+function renderToday(m) {
+  const t = D.today, now = D.now, mins = istParts(now);
+  const d = new Date(t + "T00:00:00Z");
+  $("hDate").textContent = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "short" }).format(d).toUpperCase() + " " + d.getUTCDate();
+  $("hHello").textContent = (mins < 720 ? "Good morning." : mins < 1020 ? "Good afternoon." : "Good evening.");
+  const evs = (D.events || []).filter((e) => !e.all_day);
+  const next = evs.find((e) => e.start > now);
+  $("hNext").innerHTML = next ? `Next up: <b style="color:var(--ink)">${esc(next.title || "Busy")}</b> · ${istDate(next.start) === t ? clock(next.start) : dayName(istDate(next.start)) + " " + clock(next.start)}` : "Nothing else on the calendar today.";
+  const y = d.getUTCFullYear(), y0 = Date.UTC(y, 0, 1), y1 = Date.UTC(y + 1, 0, 1), left = Math.round((y1 - d) / 864e5);
+  $("hYear").textContent = `${left} day${left === 1 ? "" : "s"} to ${y + 1}`;
+  $("hYearBar").style.width = ((d - y0) / (y1 - y0) * 100).toFixed(1) + "%";
+  $("hMonth").textContent = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long", year: "numeric" }).format(d);
+
+  // Day ring: today's goals met so far (only goals you set, and only what has data).
+  const h = m.H[t] || {}, f = m.F[t] || {}, sl = m.S[t], sc = m.SC[t];
+  const checks = [];
+  if (m.g.steps) checks.push((h.steps || 0) >= m.g.steps);
+  if (m.g.water) checks.push((f.water || 0) >= m.g.water);
+  if (m.g.sleep && sl) checks.push(sl.m >= m.g.sleep);
+  if (m.g.protein) checks.push((f.protein || 0) >= m.g.protein);
+  if (m.g.screen && sc) checks.push(sc.s / 60 <= m.g.screen);
+  const done = checks.filter(Boolean).length;
+  ring($("hRing"), checks.length ? done / checks.length : 0, checks.length ? `${done}/${checks.length}` : "–", "goals today");
+
+  // Plan
+  const today = (D.events || []).filter((e) => istDate(e.start) === t);
+  $("planN").textContent = `${today.filter((e) => !e.all_day && e.end < now).length} of ${today.filter((e) => !e.all_day).length} done`;
+  let html = "", part = "";
+  for (const e of today) {
+    const p = e.all_day ? "All day" : istParts(e.start) < 720 ? "Morning" : istParts(e.start) < 1020 ? "Afternoon" : "Evening";
+    if (p !== part) { html += `<div class="sec">${p}</div>`; part = p; }
+    const past = !e.all_day && e.end < now;
+    html += `<div class="item${past ? " done" : ""}"><span class="w" style="min-width:4.6em">${e.all_day ? "" : clock(e.start)}</span><span class="t">${esc(e.title || "Busy")}</span><span class="dot${past ? " done" : ""}"></span></div>`;
+  }
+  $("plan").innerHTML = html || `<div class="empty">A clear day: nothing on your calendar.</div>`;
+
+  // Todos (habits go to streaks)
+  const todos = (D.todos || []).filter((x) => !x.repeat);
+  const open = todos.filter((x) => x.status !== "done"), doneT = todos.filter((x) => x.status === "done");
+  $("todoN").textContent = `${open.length} open · ${doneT.length} done today`;
+  $("todos").innerHTML = [...open.slice(0, 9).map((x) => `<div class="item"><span class="dot"></span><span class="t">${esc(x.title)}</span>${x.due_date ? `<span class="w">${x.due_date === t ? "today" : x.due_date < t ? "overdue" : dayName(x.due_date)}</span>` : ""}</div>`),
+    ...doneT.slice(0, 3).map((x) => `<div class="item done"><span class="dot done"></span><span class="t">${esc(x.title)}</span></div>`)].join("") || `<div class="empty">Nothing on the list.</div>`;
+
+  // Water
+  const wt = m.g.water || null, w = f.water || 0;
+  $("wFill").style.height = (wt ? Math.min(100, w / wt * 100) : 0) + "%";
+  $("wBig").innerHTML = `${(w / 1000).toFixed(1)}<small>L</small>`;
+  $("wSub").textContent = wt ? `of ${(wt / 1000).toFixed(1)} L` : "no goal set";
+
+  // Sleep: last night + 7 nights
+  $("sBig").innerHTML = sl ? `${hrs(sl.m)}<small>h</small>` : "–";
+  $("sSub").innerHTML = sl ? `${clock(sl.s)} → ${clock(sl.e)}` : "no sleep recorded last night";
+  const nights = [...Array(7)].map((_, i) => addDays(t, i - 6));
+  const vals = nights.map((n) => m.S[n]?.m || 0), mx = Math.max(m.g.sleep || 480, ...vals);
+  const had = vals.filter(Boolean);
+  $("sAvg").textContent = had.length ? `7-night avg ${hrs(had.reduce((a, b) => a + b, 0) / had.length)}h` : "";
+  $("sBars").innerHTML = nights.map((n, i) => `<div class="${i === 6 ? "now" : ""}"><i style="height:${vals[i] / mx * 100}%"></i><span>${dayName(n).slice(0, 1)}</span></div>`).join("");
+
+  // Move
+  const st = h.steps || 0;
+  ring($("mRing"), m.g.steps ? st / m.g.steps : 0, fmt(st), "steps", null, "#9b98ff");
+  $("mSub").textContent = (m.g.steps ? `goal ${fmt(m.g.steps)}` : "no step goal") + (h.active_min ? ` · ${h.active_min} active min` : "");
+
+  // Food
+  $("fBig").innerHTML = `${fmt(f.kcal || 0)}<small>kcal${m.g.kcal ? " / " + fmt(m.g.kcal) : ""}</small>`;
+  $("fOut").innerHTML = h.calories ? `${fmt(h.calories)}<br><span class="dim">kcal out</span>` : "";
+  $("fN").textContent = f.n ? `${f.n} logged` : "";
+  // Nutrients, as in the app: your own targets (gold) or standard daily values; the four macros always, the rest once logged.
+  const sumM = (k) => (D.meals || []).reduce((a, x) => a + (x[k] || 0), 0);
+  const micro = {};
+  for (const x of D.meals || []) { try { const o = x.micros_json ? JSON.parse(x.micros_json) : {}; for (const k in o) micro[k] = (micro[k] || 0) + (+o[k] || 0); } catch (e) {} }
+  const N = [
+    ["Protein", sumM("protein_g"), "g", 50, "protein"], ["Carbs", sumM("carbs_g"), "g", 275, "carbs"], ["Fat", sumM("fat_g"), "g", 78, "fat", 1], ["Fiber", sumM("fiber_g"), "g", 28, "fiber"],
+    ["Sugar", sumM("sugar_g"), "g", 50, "sugar", 1], ["Sodium", sumM("sodium_mg"), "mg", 2300, "sodium", 1],
+    ["Vit A", micro.vitamin_a_mcg, "µg", 900], ["Vit C", micro.vitamin_c_mg, "mg", 90], ["Vit D", micro.vitamin_d_mcg, "µg", 20], ["B12", micro.vitamin_b12_mcg, "µg", 2.4],
+    ["Iron", micro.iron_mg, "mg", 18], ["Calcium", micro.calcium_mg, "mg", 1300], ["Potassium", micro.potassium_mg, "mg", 4700], ["Magnesium", micro.magnesium_mg, "mg", 420], ["Zinc", micro.zinc_mg, "mg", 11],
+  ];
+  $("nutr").innerHTML = N.filter((n, i) => i < 4 || (n[1] || 0) > 0 || (n[4] && m.g[n[4]])).map(([label, v, unit, dv, metric, limit]) => {
+    const mine = metric && m.g[metric], tgt = mine || dv, fr = (v || 0) / tgt, over = limit && fr > 1;
+    const f1 = (x) => (x >= 10 ? fmt(x) : (x || 0).toFixed(1));
+    return `<div class="n${mine ? " mine" : ""}"><div class="row"><b>${label}</b><span>${f1(v || 0)} / ${f1(tgt)} ${unit}</span></div><div class="bar${over ? " over" : mine ? " gold" : ""}" style="margin-top:.4vh"><i style="width:${Math.min(100, fr * 100)}%"></i></div></div>`;
+  }).join("");
+  $("nutrNote").textContent = "Gold: your targets. Others: standard daily values. From what you logged; photo entries are estimates.";
+  const meals = (D.meals || []).filter((x) => x.kind !== "water" && x.kcal != null);
+  $("meals").innerHTML = meals.slice(-5).reverse().map((x) => `<div class="item"><span class="w">${clock(x.ts)}</span><span class="t">${esc(x.name)}</span><span class="w">${fmt(x.kcal)}</span></div>`).join("") || `<div class="empty">Nothing logged yet. Send your AI a photo of a meal.</div>`;
+
+  // Mood
+  const md = m.M[t]?.mood, fs = Math.max(48, Math.min(window.innerWidth * .045, 96));
+  $("moodBig").innerHTML = face(md, fs);
+  $("moodWord").textContent = md ? MOOD_WORD[md] : "–";
+  $("moodWord").style.color = md ? MOOD_COL[md] : "";
+  $("moodSub").textContent = md ? "how you feel today" : "not rated today";
+  const ms = Math.max(16, Math.min(window.innerWidth * .014, 30));
+  $("moodWeek").innerHTML = nights.map((n) => `<div title="${n}">${face(m.M[n]?.mood, ms)}<span>${dayName(n).slice(0, 1)}</span></div>`).join("");
+
+  // Streaks: repeating tasks
+  const habits = (D.todos || []).filter((x) => x.repeat);
+  $("streaks").innerHTML = habits.slice(0, 6).map((x) => {
+    const best = Math.max(x.best_streak || 0, x.streak || 0, 1), doneToday = x.last_done === t;
+    return `<div class="item"><span class="big" style="font-size:clamp(20px,1.7vw,36px);min-width:1.6em">${x.streak || 0}</span><div class="grow"><div class="row"><span class="t">${esc(x.title)}</span>${doneToday ? '<span class="pill gold">done today</span>' : `<span class="pill">${esc(x.repeat)}</span>`}</div><div class="bar" style="margin-top:.5vh"><i style="width:${(x.streak || 0) / best * 100}%"></i></div><div class="w" style="margin-top:.3vh">best ${x.best_streak || 0}</div></div></div>`;
+  }).join("") || `<div class="empty">No repeating tasks yet. Ask your AI for one ("gym every Mon, Wed, Fri").</div>`;
+
+  // Money
+  const monthStart = t.slice(0, 8) + "01";
+  const monthP = (D.spend || []).filter((r) => r.d >= monthStart).reduce((a, r) => a + (r.p || 0), 0);
+  $("spToday").textContent = rupees(m.P[t]?.p || 0);
+  $("spMonth").textContent = rupees(monthP);
+  $("spMonthSub").textContent = m.g.spend ? `of ₹${fmt(m.g.spend)} this month` : "this month";
+  $("budgetWrap").style.display = m.g.spend ? "" : "none";
+  if (m.g.spend) { const fr = monthP / 100 / m.g.spend; $("budgetWrap").className = "bar" + (fr > 1 ? " over" : ""); $("budgetBar").style.width = Math.min(100, fr * 100) + "%"; }
+  const maxC = Math.max(1, ...(D.categories || []).map((c) => c.p));
+  $("cats").innerHTML = (D.categories || []).slice(0, 4).map((c) => `<div class="item"><span class="t" style="flex:0 0 38%">${esc(c.category || "Other")}</span><div class="bar grow"><i style="width:${c.p / maxC * 100}%"></i></div><span class="w">${rupees(c.p)}</span></div>`).join("");
+  $("moneyR").textContent = document.body.classList.contains("private") ? "hidden (M)" : "";
+
+  // Screen
+  const scv = nights.map((n) => (m.SC[n]?.s || 0) / 60), scMax = Math.max(m.g.screen || 0, ...scv, 1);
+  $("scBig").innerHTML = sc ? `${hrs(sc.s / 60)}<small>h</small>` : "–";
+  $("scSub").textContent = m.g.screen ? `limit ${hrs(m.g.screen)}h` : "today";
+  $("scBars").innerHTML = nights.map((n, i) => `<div class="${i === 6 ? "now" : ""}"><i style="height:${scv[i] / scMax * 100}%"></i><span>${dayName(n).slice(0, 1)}</span></div>`).join("");
+
+  // Weather + phone battery, one line in the top card
+  const wx = (D.weather || [])[0], b = (D.battery || [])[0];
+  $("hWx").textContent = [wx ? `${Math.round(wx.t_max)}° / ${Math.round(wx.t_min)}°, ${wx.precip_mm > 0.5 ? `${wx.precip_mm.toFixed(0)} mm rain` : "dry"}` : null, b ? `phone ${b.level}%` : null].filter(Boolean).join(" · ");
+}
+
+function istDate(ms) { return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ms); }
+
+function renderWeek(m) {
+  const ws = D.week_start, t = D.today, now = D.now;
+  const days = [...Array(7)].map((_, i) => addDays(ws, i));
+  $("wkTitle").textContent = `Week of ${new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(ws + "T00:00:00Z"))}`;
+  const evs = (D.events || []).filter((e) => days.includes(istDate(e.start)));
+  const timed = evs.filter((e) => !e.all_day);
+  let h0 = 7, h1 = 22;
+  for (const e of timed) { h0 = Math.min(h0, Math.floor(istParts(e.start) / 60)); h1 = Math.max(h1, Math.ceil((istParts(e.start) + (e.end - e.start) / 6e4) / 60)); }
+  h1 = Math.min(24, h1); const span = (h1 - h0) * 60;
+  const y = (min) => ((min - h0 * 60) / span * 100);
+  let html = `<div class="cal"><div></div>` + days.map((d) => `<div class="hd${d === t ? " today" : ""}"><span>${dayName(d).toUpperCase()}</span><b>${+d.slice(8)}</b>${evs.filter((e) => e.all_day && istDate(e.start) === d).map((e) => `<div class="allday">${esc(e.title)}</div>`).join("")}</div>`).join("");
+  html += `<div class="hours">` + [...Array(h1 - h0 + 1)].map((_, i) => (i % 2 ? "" : `<span style="top:${y((h0 + i) * 60)}%">${((h0 + i) % 12) || 12}${h0 + i < 12 || h0 + i === 24 ? "a" : "p"}</span>`)).join("") + `</div>`;
+  for (const d of days) {
+    html += `<div class="col${d === t ? " today" : ""}">`;
+    for (const e of timed.filter((e) => istDate(e.start) === d)) {
+      const s = istParts(e.start), len = Math.max(20, (e.end - e.start) / 6e4);
+      html += `<div class="ev${e.end < now ? " past" : ""}" style="top:${y(s)}%;height:${Math.max(2.6, len / span * 100)}%"><b>${esc(e.title || "Busy")}</b><span>${clock(e.start)}</span></div>`;
+    }
+    if (d === t) { const n = istParts(now); if (n >= h0 * 60 && n <= h1 * 60) html += `<div class="nowline" style="top:${y(n)}%"></div>`; }
+    html += `</div>`;
+  }
+  $("cal").innerHTML = html + `</div>`;
+  if (!evs.length) $("cal").insertAdjacentHTML("beforeend", `<div class="empty" style="position:absolute;left:45%;top:50%">No events this week.</div>`);
+
+  // Week in numbers: this week so far vs the same days last week.
+  const upto = days.filter((d) => d <= t), last = upto.map((d) => addDays(d, -7));
+  const avg = (ds, f) => { const v = ds.map(f).filter((x) => x != null && x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const sum = (ds, f) => ds.map(f).reduce((a, b) => a + (b || 0), 0);
+  const rows = [
+    ["Steps a day", avg(upto, (d) => m.H[d]?.steps), avg(last, (d) => m.H[d]?.steps), (v) => fmt(v), 1],
+    ["Sleep a night", avg(upto, (d) => m.S[d]?.m), avg(last, (d) => m.S[d]?.m), (v) => hrs(v) + "h", 1],
+    ["Workouts", sum(upto, (d) => m.W[d]?.n), sum(last, (d) => m.W[d]?.n), (v) => fmt(v), 1],
+    ["Water a day", avg(upto, (d) => m.F[d]?.water), avg(last, (d) => m.F[d]?.water), (v) => (v / 1000).toFixed(1) + " L", 1],
+    ["Protein a day", avg(upto, (d) => m.F[d]?.protein), avg(last, (d) => m.F[d]?.protein), (v) => fmt(v) + " g", 1],
+    ["Screen a day", avg(upto, (d) => m.SC[d] ? m.SC[d].s / 60 : null), avg(last, (d) => m.SC[d] ? m.SC[d].s / 60 : null), (v) => hrs(v) + "h", -1],
+    ["Mood", avg(upto, (d) => m.M[d]?.mood), avg(last, (d) => m.M[d]?.mood), (v) => face(Math.round(v), Math.max(18, Math.min(window.innerWidth * .016, 32))) + v.toFixed(1), 1],
+    ["Spent", sum(upto, (d) => m.P[d]?.p), sum(last, (d) => m.P[d]?.p), (v) => rupees(v), -1, true],
+  ];
+  $("wkStats").innerHTML = rows.map(([k, a, b, f, dir, money]) => {
+    let delta = "";
+    if (a != null && b) { const p = (a - b) / b * 100; if (Math.abs(p) >= 1) delta = `<span class="d ${p * dir > 0 ? "up" : "down"}">${p > 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(0)}%</span>`; }
+    return `<div class="stat${money ? " money" : ""}"><span class="k">${k}</span><span class="v${money ? " v" : ""}">${a ? f(a) : "–"}</span>${delta || '<span class="d dim">–</span>'}</div>`;
+  }).join("") + `<div class="muted" style="margin-top:1vh">${upto.length} day${upto.length > 1 ? "s" : ""} so far, compared with the same days last week.</div>`;
+}
+
+// Life wheel: each spoke is the share of the last 30 days you met that goal (0-10). Only goals you've set, plus
+// mood (your own rating) and food logging (days with anything logged).
+function spokes(m) {
+  const t = D.today, ds = [...Array(30)].map((_, i) => addDays(t, -i - 1));
+  const out = [];
+  const rate = (name, f) => { const v = ds.map(f).filter((x) => x != null); if (v.length >= 3) out.push({ name, v: v.filter(Boolean).length / v.length * 10, n: v.length }); };
+  if (m.g.steps) rate("Move", (d) => m.H[d]?.steps != null ? m.H[d].steps >= m.g.steps : null);
+  if (m.g.sleep) rate("Sleep", (d) => m.S[d] ? m.S[d].m >= m.g.sleep : null);
+  if (m.g.water) rate("Water", (d) => m.F[d] ? (m.F[d].water || 0) >= m.g.water : null);
+  if (m.g.protein) rate("Protein", (d) => m.F[d] ? (m.F[d].protein || 0) >= m.g.protein : null);
+  if (m.g.kcal) rate("Calories", (d) => m.F[d]?.kcal ? m.F[d].kcal <= m.g.kcal : null);
+  if (m.g.screen) rate("Screen", (d) => m.SC[d] ? m.SC[d].s / 60 <= m.g.screen : null);
+  const moods = ds.map((d) => m.M[d]?.mood).filter(Boolean);
+  if (moods.length >= 3) out.push({ name: "Mood", v: (moods.reduce((a, b) => a + b, 0) / moods.length - 1) / 4 * 10, n: moods.length });
+  out.push({ name: "Logging", v: ds.filter((d) => m.F[d]?.n).length / 30 * 10, n: 30 });
+  const w = ds.filter((d) => m.W[d]?.n).length; out.push({ name: "Training", v: Math.min(10, w / 12 * 10), n: 30, note: `${w} workout days` });
+  if (m.g.spend) {
+    const monthStart = t.slice(0, 8) + "01", spent = (D.spend || []).filter((r) => r.d >= monthStart).reduce((a, r) => a + (r.p || 0), 0) / 100;
+    const day = +t.slice(8), dim = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).getUTCDate(), pace = m.g.spend * day / dim;
+    out.push({ name: "Money", v: Math.max(0, Math.min(10, 10 - Math.max(0, spent / pace - 1) * 10)), n: day, note: "spend vs budget pace" });
+  }
+  return out;
+}
+
+function renderYear(m) {
+  const S = spokes(m), low = [...S].sort((a, b) => a.v - b.v)[0], el = $("wheel"), W = el.clientWidth || 500, Hh = el.clientHeight || 400, s = Math.min(W, Hh), cx = W / 2, cy = Hh / 2, R = s * 0.36;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i / S.length * 2 * Math.PI; return [cx + Math.cos(a) * R * v / 10, cy + Math.sin(a) * R * v / 10]; };
+  let svg = `<svg width="${W}" height="${Hh}">`;
+  for (const k of [2.5, 5, 7.5, 10]) svg += `<polygon points="${S.map((_, i) => pt(i, k).join(",")).join(" ")}" fill="none" stroke="rgba(255,255,255,${k === 10 ? .14 : .06})"/>`;
+  S.forEach((_, i) => { const [x, y] = pt(i, 10); svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; });
+  svg += `<polygon points="${S.map((x, i) => pt(i, Math.max(.4, x.v)).join(",")).join(" ")}" fill="rgba(155,152,255,.32)" stroke="#b7b5ff" stroke-width="2" style="filter:drop-shadow(0 0 10px rgba(155,152,255,.6))"/>`;
+  S.forEach((x, i) => { const [px, py] = pt(i, Math.max(.4, x.v)); svg += `<circle cx="${px}" cy="${py}" r="4.5" fill="#e7e8ff"/>`; const [lx, ly] = pt(i, 12.6); svg += `<text x="${lx}" y="${ly}" fill="${x === low ? "#f2d48c" : "#8d90c2"}" font-size="${Math.max(10, s * .032)}" text-anchor="middle" dominant-baseline="middle">${x.name.toUpperCase()} ${x.v.toFixed(0)}</text>`; });
+  el.innerHTML = svg + `</svg>`;
+  $("wheelNote").innerHTML = low ? `Lowest right now: <b style="color:var(--gold)">${low.name}</b>. Start there.` : "";
+
+  // Goal map: you in the middle, a bubble per goal, sized by how often you hit it.
+  const mp = $("map"), MW = mp.clientWidth || 700, MH = mp.clientHeight || 400, mx = MW / 2, my = MH / 2;
+  const goals = S.filter((x) => x.name !== "Logging" && x.name !== "Training" && x.name !== "Mood");
+  const extra = S.filter((x) => !goals.includes(x));
+  const all = [...goals, ...extra];
+  let g = `<svg width="${MW}" height="${MH}"><defs><radialGradient id="cg"><stop offset="0" stop-color="#b7b5ff"/><stop offset="1" stop-color="#6f6be8"/></radialGradient></defs>`;
+  const rr = Math.min(MW * .36, MH * .36), cr = Math.min(MW, MH) * .13;
+  all.forEach((x, i) => {
+    const a = -Math.PI / 2 + i / all.length * 2 * Math.PI, bx = mx + Math.cos(a) * rr * 1.25, by = my + Math.sin(a) * rr, br = Math.min(MW, MH) * (.075 + x.v / 10 * .045);
+    g += `<line x1="${mx}" y1="${my}" x2="${bx}" y2="${by}" stroke="rgba(183,181,255,.35)" stroke-dasharray="3 5"/>`;
+    g += `<circle cx="${bx}" cy="${by}" r="${br}" fill="rgba(20,22,50,.9)" stroke="${x.v >= 7 ? "#f2d48c" : "rgba(183,181,255,.5)"}" stroke-width="1.5"/>`;
+    g += `<text x="${bx}" y="${by - br * .12}" fill="#f4e9d0" font-size="${Math.max(11, br * .3)}" text-anchor="middle" font-weight="700">${x.name.toUpperCase()}</text>`;
+    g += `<text x="${bx}" y="${by + br * .32}" fill="#8d90c2" font-size="${Math.max(9, br * .19)}" text-anchor="middle">${x.note ? esc(x.note) : (x.v * 10).toFixed(0) + "% of days"}</text>`;
+  });
+  g += `<circle cx="${mx}" cy="${my}" r="${cr}" fill="url(#cg)" style="filter:drop-shadow(0 0 24px rgba(155,152,255,.7))"/>`;
+  g += `<text x="${mx}" y="${my - cr * .08}" fill="#fff" font-size="${cr * .3}" text-anchor="middle" font-weight="700" style="font-family:var(--display)">${+D.today.slice(0, 4) + 1}</text><text x="${mx}" y="${my + cr * .28}" fill="rgba(255,255,255,.75)" font-size="${Math.max(9, cr * .13)}" text-anchor="middle">YOUR FOCUS</text>`;
+  mp.innerHTML = g + `</svg>`;
+  renderGrid(m);
+}
+
+function renderGrid(m) {
+  const t = D.today, y = t.slice(0, 4), first = `${y}-01-01`;
+  const start = addDays(first, -((new Date(first + "T00:00:00Z").getUTCDay() + 6) % 7));
+  const val = {
+    steps: (d) => m.H[d]?.steps != null ? Math.min(1, m.H[d].steps / (m.g.steps || 10000)) : null,
+    sleep: (d) => m.S[d] ? Math.min(1, m.S[d].m / (m.g.sleep || 480)) : null,
+    mood: (d) => m.M[d] ? m.M[d].mood / 5 : null,
+    logged: (d) => m.F[d]?.n ? Math.min(1, m.F[d].n / 6) : null,
+    workout: (d) => m.W[d]?.n ? 1 : null,
+  }[yrMetric];
+  let html = "", n = 0;
+  for (let d = start; d <= `${y}-12-31`; d = addDays(d, 1)) {
+    if (d < first) { html += `<i style="visibility:hidden"></i>`; continue; }
+    const v = d <= t ? val(d) : null; if (v != null) n++;
+    html += `<i${d === t ? ' class="t"' : ""} title="${d}" style="${v != null ? `background:rgba(155,152,255,${(.18 + v * .82).toFixed(2)});box-shadow:0 0 ${v > .8 ? 8 : 0}px rgba(155,152,255,.5)` : d > t ? "opacity:.35" : ""}"></i>`;
+  }
+  $("yrGrid").innerHTML = html;
+  $("yrTitle").textContent = `${y}, one square a day`;
+  $("yrN").textContent = `${n} days with data · brighter = ${({ steps: "more steps", sleep: "more sleep", mood: "better mood", logged: "more logged", workout: "worked out" })[yrMetric]}`;
+}
+
+
+// ---------- Today's other screens ----------
+const mins = (a, b) => Math.max(0, Math.round((b - a) / 60000));
+const isMeeting = (e) => !e.all_day && e.busy !== 0 && e.end - e.start < 8 * 3600e3;
+
+function renderTraining(m) {
+  const g = D.gym && D.gym !== null ? D.gym : null, s = g?.today_session;
+  if (s) {
+    const ex = s.exercises || [], done = ex.filter((x) => x.done).length;
+    $("gName").textContent = s.name || "Today's session";
+    $("gProg").textContent = `${done} of ${ex.length} done${s.finished ? " · finished" : ""}`;
+    $("gNote").textContent = [s.intensity, s.done_note || s.note].filter(Boolean).join(" · ");
+    $("gEx").innerHTML = ex.map((x) => {
+      const plan = `${x.sets || ""}${x.reps ? "×" + x.reps : ""}${x.weight_kg ? " @ " + x.weight_kg + " kg" : ""}`;
+      const did = x.done ? [x.done_reps ? "reps " + x.done_reps : "", x.done_weight_kg ? x.done_weight_kg + " kg" : ""].filter(Boolean).join(" · ") : "";
+      return `<div class="item ex${x.done ? " done" : ""}"><span class="dot${x.done ? " done" : ""}"></span><span class="t">${esc(x.name)} <small>${esc(did || plan)}</small></span><span class="w">${esc(x.muscle || "")}</span></div>`;
+    }).join("") || `<div class="empty">No exercises in today's session.</div>`;
+  } else {
+    $("gName").textContent = "Today's session"; $("gProg").textContent = g?.trained_today ? "trained today" : "";
+    $("gNote").textContent = g?.suggestion ? `Suggested: ${g.suggestion.name}` : "";
+    $("gEx").innerHTML = `<div class="empty">No session planned. Ask your AI to plan one ("plan today's gym").</div>`;
+  }
+  // Recovery
+  const rc = (D.recovery || [])[0];
+  ring($("rRing"), rc?.score != null ? rc.score / 100 : 0, rc?.score ?? "–", "recovery", Math.max(70, Math.min(window.innerWidth * .06, 120)));
+  $("rStats").innerHTML = rc ? [
+    rc.hrv_ms ? `HRV <b style="color:var(--ink)">${Math.round(rc.hrv_ms)} ms</b>${rc.hrv_base ? ` <span class="dim">(usual ${Math.round(rc.hrv_base)})</span>` : ""}` : "",
+    rc.resting_hr ? `Resting HR <b style="color:var(--ink)">${Math.round(rc.resting_hr)}</b>${rc.rhr_base ? ` <span class="dim">(usual ${Math.round(rc.rhr_base)})</span>` : ""}` : "",
+    rc.debt_7d_min ? `Sleep debt <b style="color:var(--ink)">${hm(rc.debt_7d_min)}</b> this week` : "",
+    rc.bedtime_target ? `Bed by <b style="color:var(--gold)">${esc(rc.bedtime_target)}</b>` : "",
+  ].filter(Boolean).join("<br>") : "No recovery data yet.";
+  // Last 14 days
+  const t = D.today, last = g?.last_14_days || [], byD = {};
+  for (const x of last) byD[x.date] = x;
+  for (const x of D.workout_log || []) if (!byD[x.d]) byD[x.d] = { title: x.title };
+  const days = [...Array(14)].map((_, i) => addDays(t, i - 13));
+  $("g14").innerHTML = days.map((d) => `<div class="${byD[d] ? "on" : ""}" title="${d}">${byD[d] ? `<b>${esc(byD[d].title)}</b>` : ""}<span>${dayName(d).slice(0, 1)}</span></div>`).join("");
+  $("g14n").textContent = `${days.filter((d) => byD[d]).length} sessions`;
+  $("gOver").innerHTML = (g?.overdue || []).map((o) => `<span class="chip warn">${esc(o.muscle)} · ${o.days_since} days ago</span>`).join("");
+  // Activity (Fitbit / Health Connect sessions)
+  const ex = D.exercise || [];
+  $("exN").textContent = ex.length ? `${ex.length} sessions` : "";
+  $("exList").innerHTML = ex.slice(0, 7).map((x) => `<div class="item"><span class="w" style="min-width:3.2em">${dayName(x.d)}</span><span class="t">${esc(x.title || x.type || "Activity")}</span><span class="w">${mins(x.start, x.end)} min${x.calories ? " · " + fmt(x.calories) + " kcal" : ""}${x.avg_hr ? " · " + x.avg_hr + " bpm" : ""}</span></div>`).join("") || `<div class="empty">No recorded activities this week.</div>`;
+  // Heart & energy
+  const h = m.H[t] || {}, w7 = days.slice(-8, -1).map((d) => m.H[d]?.resting_hr).filter(Boolean);
+  const avg = w7.length ? w7.reduce((a, b) => a + b, 0) / w7.length : null;
+  $("heart").innerHTML = [
+    ["Resting heart rate", h.resting_hr ? Math.round(h.resting_hr) + " bpm" : "–", avg ? `usual ${Math.round(avg)}` : ""],
+    ["Active minutes", h.active_min != null ? h.active_min + " min" : "–", ""],
+    ["Calories burned", h.calories ? fmt(h.calories) + " kcal" : "–", ""],
+    ["Steps", h.steps != null ? fmt(h.steps) : "–", m.g.steps ? "goal " + fmt(m.g.steps) : ""],
+  ].map(([k, v, n]) => `<div class="item"><span class="t muted">${k}</span><b style="font-family:var(--display);font-size:clamp(16px,1.4vw,30px);color:var(--cream)">${v}</b><span class="w" style="min-width:5em;text-align:right">${n}</span></div>`).join("");
+}
+
+function renderDay(m) {
+  const t = D.today, now = D.now;
+  const meet = (D.events || []).filter((e) => istDate(e.start) === t && isMeeting(e));
+  const hrs = meet.reduce((a, e) => a + (e.end - e.start), 0) / 3600e3, left = meet.filter((e) => e.end > now);
+  $("mtBig").innerHTML = `${meet.length}<small>meeting${meet.length === 1 ? "" : "s"}</small>`;
+  $("mtSub").textContent = meet.length ? `${hrs.toFixed(1)} h booked · ${left.length} still to come` : "";
+  const next = left.find((e) => e.start > now);
+  $("mtN").textContent = next ? `next in ${hm(mins(now, next.start))}` : "";
+  const tomorrow = (D.events || []).filter((e) => istDate(e.start) === addDays(t, 1) && isMeeting(e));
+  $("mtList").innerHTML = meet.map((e) => `<div class="item${e.end < now ? " done" : ""}"><span class="w" style="min-width:8.5em">${clock(e.start)}–${clock(e.end)}</span><span class="t">${esc(e.title || "Busy")}</span>${e.attendee_count > 1 ? `<span class="w">${e.attendee_count} people</span>` : ""}</div>`).join("") +
+    (tomorrow.length ? `<div class="sec">Tomorrow</div>` + tomorrow.slice(0, 4).map((e) => `<div class="item"><span class="w" style="min-width:8.5em">${clock(e.start)}</span><span class="t">${esc(e.title || "Busy")}</span></div>`).join("") : "") ||
+    `<div class="empty">No meetings today.</div>`;
+  // Trips
+  const tr = D.trips || [], km = tr.reduce((a, x) => a + (x.km || 0), 0), road = tr.reduce((a, x) => a + mins(x.start, x.end || now), 0);
+  $("trBig").innerHTML = tr.length ? `${hm(road)}` : "–";
+  $("trSub").textContent = tr.length ? `${tr.length} trip${tr.length === 1 ? "" : "s"} · ${km.toFixed(1)} km` : "no drives recorded today";
+  $("trN").textContent = "";
+  $("trList").innerHTML = tr.slice(-4).reverse().map((x) => `<div class="item"><span class="w" style="min-width:8.5em">${clock(x.start)}–${x.end ? clock(x.end) : "now"}</span><span class="t">${x.km ? x.km.toFixed(1) + " km" : ""}</span><span class="w">${mins(x.start, x.end || now)} min${x.source ? " · " + esc(x.source) : ""}</span></div>`).join("");
+  // Places timeline
+  const st = D.stays || [], d0 = new Date(t + "T00:00:00+05:30").getTime();
+  const colour = (l) => /home/i.test(l) ? "#9b98ff" : /office|work/i.test(l) ? "#f2d48c" : /gym/i.test(l) ? "#7ee0b5" : "#f6a87c";
+  $("plBar").innerHTML = st.map((x) => { const a = Math.max(0, (x.start - d0) / 864e5 * 100), b = Math.min(100, ((x.end || now) - d0) / 864e5 * 100); return `<i style="left:${a}%;width:${Math.max(.6, b - a)}%;background:${colour(x.label || "")}" title="${esc(x.label || x.area || "")}"></i>`; }).join("") +
+    `<i style="left:${Math.min(99.6, (now - d0) / 864e5 * 100)}%;width:2px;background:#fff"></i>`;
+  const loc = (D.location || []).find((x) => x.d === t);
+  $("plN").textContent = loc ? [loc.home_min ? `home ${hm(loc.home_min)}` : "", loc.office_min ? `office ${hm(loc.office_min)}` : "", loc.gym_min ? `gym ${hm(loc.gym_min)}` : ""].filter(Boolean).join(" · ") : "";
+  $("plList").innerHTML = st.slice(-5).reverse().map((x) => `<div class="item"><span class="dot" style="border-color:${colour(x.label || "")};background:${colour(x.label || "")}"></span><span class="t">${esc(x.label || x.area || "Somewhere")}${x.label && x.area ? ` <small class="dim">${esc(x.area)}</small>` : ""}</span><span class="w">${clock(x.start)}${x.end ? "–" + clock(x.end) : " → now"}</span></div>`).join("") || `<div class="empty">No places recorded today.</div>`;
+  // Calls
+  const C = byDay(D.calls), c = C[t];
+  $("clBig").innerHTML = c ? `${(c.incoming || 0) + (c.outgoing || 0)}<small>calls</small>` : "–";
+  $("clSub").innerHTML = c ? `${c.incoming || 0} in · ${c.outgoing || 0} out${c.missed ? ` · <span style="color:var(--warn)">${c.missed} missed</span>` : ""} · ${c.total_min || 0} min talking` : "no calls today";
+  const d7 = [...Array(7)].map((_, i) => addDays(t, i - 6)), cv = d7.map((d) => C[d]?.total_min || 0), cm = Math.max(1, ...cv);
+  $("clBars").innerHTML = d7.map((d, i) => `<div class="${i === 6 ? "now" : ""}"><i style="height:${cv[i] / cm * 100}%"></i><span>${dayName(d).slice(0, 1)}</span></div>`).join("");
+  // Distance
+  const L = byDay(D.location), kv = d7.map((d) => L[d]?.km || 0), km7 = Math.max(1, ...kv);
+  $("kmN").textContent = `${kv.reduce((a, b) => a + b, 0).toFixed(0)} km in 7 days`;
+  $("kmBars").innerHTML = d7.map((d, i) => `<div class="${i === 6 ? "now" : ""}"><i style="height:${kv[i] / km7 * 100}%"></i><span>${dayName(d).slice(0, 1)}</span></div>`).join("");
+}
+
+function renderPhone(m) {
+  const t = D.today, hrsMap = {};
+  for (const x of D.screen_hours || []) hrsMap[istParts(x.h) / 60 | 0] = (hrsMap[istParts(x.h) / 60 | 0] || 0) + x.s;
+  const hv = [...Array(24)].map((_, i) => (hrsMap[i] || 0) / 60), hm0 = Math.max(1, ...hv), cur = istParts(D.now) / 60 | 0;
+  $("shN").textContent = `${hrs(hv.reduce((a, b) => a + b, 0))} h today`;
+  $("shBars").innerHTML = hv.map((v, i) => `<div class="${i === cur ? "now" : ""}"><i style="height:${v / hm0 * 100}%"></i><span>${i % 3 ? "" : (i % 12 || 12) + (i < 12 ? "a" : "p")}</span></div>`).join("");
+  const U = byDay(D.unlocks), u = U[t]?.n, u7 = [...Array(7)].map((_, i) => U[addDays(t, -i - 1)]?.n).filter(Boolean);
+  const rh = (D.rhythm || [])[0];
+  $("ulBig").innerHTML = u != null ? `${u}<small>unlocks</small>` : "–";
+  $("ulSub").innerHTML = [u7.length ? `usually ${Math.round(u7.reduce((a, b) => a + b, 0) / u7.length)} a day` : "", rh?.last_use ? `last use last night ${clock(rh.last_use)}` : "", rh?.first_pickup ? `first pickup ${clock(rh.first_pickup)}` : ""].filter(Boolean).join("<br>");
+  const ap = D.apps || [], am = Math.max(1, ...ap.map((x) => x.s));
+  $("apps").innerHTML = ap.map((x) => `<div><div class="item"><span class="t">${esc(x.app)}</span><span class="w">${hm(x.s / 60)}${x.l ? " · " + x.l + "×" : ""}</span></div><div class="bar" style="margin-top:.4vh"><i style="width:${x.s / am * 100}%"></i></div></div>`).join("") || `<div class="empty">No app use yet today.</div>`;
+  const nt = D.notifs || [];
+  $("ntN").textContent = nt.length ? `${nt.reduce((a, x) => a + x.n, 0)} today` : "";
+  $("ntList").innerHTML = nt.map((x) => `<div class="item"><span class="t">${esc(x.app)}</span><span class="w">${x.n}</span></div>`).join("") || `<div class="empty">None today.</div>`;
+  const pd = (D.phone_day || [])[0] || {};
+  $("media").innerHTML = [["Media playing", pd.media_min != null ? hm(pd.media_min) : "–"], ["Headphones", pd.headphone_min != null ? hm(pd.headphone_min) : "–"], ["Photos taken", pd.photos != null ? pd.photos : "–"]]
+    .map(([k, v]) => `<div class="item"><span class="t muted">${k}</span><b style="font-family:var(--display);font-size:clamp(16px,1.4vw,30px);color:var(--cream)">${v}</b></div>`).join("");
+  const d7 = [...Array(7)].map((_, i) => addDays(t, i - 6)), sv = d7.map((d) => (m.SC[d]?.s || 0) / 60), sm = Math.max(m.g.screen || 0, 1, ...sv);
+  $("sc7").innerHTML = d7.map((d, i) => `<div class="${i === 6 ? "now" : ""}"><i style="height:${sv[i] / sm * 100}%"></i><span>${dayName(d).slice(0, 1)}</span></div>`).join("");
+}
+
+function renderMoney(m) {
+  const t = D.today;
+  $("txList").innerHTML = (D.txns || []).map((x) => `<div class="item"><span class="w" style="min-width:5.5em">${istDate(x.ts) === t ? clock(x.ts) : dayName(istDate(x.ts)) + " " + clock(x.ts)}</span><span class="t">${esc(x.merchant || x.category || "Payment")}${x.category ? ` <small class="dim">${esc(x.category)}</small>` : ""}</span><span class="w v" style="color:${x.direction === "DEBIT" ? "var(--ink)" : "var(--good)"}">${x.direction === "DEBIT" ? "" : "+"}${rupees(x.p)}</span></div>`).join("") || `<div class="empty">No payments in the last 3 days.</div>`;
+  const monthStart = t.slice(0, 8) + "01", spent = (D.spend || []).filter((r) => r.d >= monthStart).reduce((a, r) => a + (r.p || 0), 0) / 100;
+  const day = +t.slice(8), dim = new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).getUTCDate();
+  $("mnBig").textContent = "₹" + fmt(spent);
+  $("mnSub").textContent = m.g.spend ? `of ₹${fmt(m.g.spend)} budget` : "spent this month";
+  $("mnBarW").style.display = m.g.spend ? "" : "none";
+  if (m.g.spend) {
+    const pace = m.g.spend * day / dim, fr = spent / m.g.spend;
+    $("mnBarW").className = "bar" + (spent > pace * 1.05 ? " over" : ""); $("mnBar").style.width = Math.min(100, fr * 100) + "%";
+    $("mnPace").textContent = spent > pace ? `₹${fmt(spent - pace)} ahead of an even pace for day ${day}` : `₹${fmt(pace - spent)} under an even pace for day ${day}`;
+  } else $("mnPace").textContent = `${day} days in · ₹${fmt(spent / day)} a day`;
+  $("subs").innerHTML = (D.subs || []).map((x) => { const n = Math.round((new Date(x.next_due + "T00:00:00Z") - new Date(t + "T00:00:00Z")) / 864e5); return `<div class="item"><span class="t">${esc(x.merchant)}</span><span class="w">${n <= 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"}</span><span class="w v">${rupees(x.p)}</span></div>`; }).join("") || `<div class="empty">Nothing due in the next 14 days.</div>`;
+  const ins = D.insights || [], over = (D.todos || []).filter((x) => !x.repeat && x.status !== "done" && x.due_date && x.due_date < t);
+  $("ins").innerHTML = ins.map((x) => `<div class="item"><span class="w" style="min-width:4.6em">${clock(x.ts)}</span><span class="t"><b>${esc(x.title)}</b>${x.body ? ` <span class="muted">${esc(x.body)}</span>` : ""}</span></div>`).join("") +
+    (over.length ? `<div class="sec">Overdue tasks</div>` + over.slice(0, 4).map((x) => `<div class="item"><span class="dot"></span><span class="t">${esc(x.title)}</span><span class="w">due ${esc(x.due_date)}</span></div>`).join("") : "") ||
+    `<div class="empty">Nothing from your AI yet today.</div>`;
+}
+
+// What needs attention right now: only from real numbers; at most five.
+function headsUp(m) {
+  const t = D.today, now = D.now, hr = istParts(now) / 60, out = [];
+  const h = m.H[t] || {}, f = m.F[t] || {};
+  const next = (D.events || []).find((e) => isMeeting(e) && e.start > now && e.start - now < 90 * 60e3);
+  if (next) out.push(["", `${esc(next.title || "Meeting")} in ${mins(now, next.start)} min`]);
+  const cur = (D.events || []).find((e) => isMeeting(e) && e.start <= now && e.end > now);
+  if (cur) out.push(["", `In ${esc(cur.title || "a meeting")} until ${clock(cur.end)}`]);
+  if (m.g.steps && hr >= 12) { const pace = m.g.steps * Math.min(1, (hr - 7) / 14); if ((h.steps || 0) < pace * .8) out.push(["warn", `${fmt(m.g.steps - (h.steps || 0))} steps to go`]); else if ((h.steps || 0) >= m.g.steps) out.push(["good", "Step goal hit"]); }
+  if (m.g.water && hr >= 11) { const pace = m.g.water * Math.min(1, (hr - 8) / 13); if ((f.water || 0) < pace * .75) out.push(["warn", `Water behind: ${((f.water || 0) / 1000).toFixed(1)} of ${(m.g.water / 1000).toFixed(1)} L`]); }
+  if (m.g.protein && hr >= 17 && (f.protein || 0) < m.g.protein * .6) out.push(["warn", `Protein ${fmt(f.protein || 0)} of ${fmt(m.g.protein)} g`]);
+  const s = D.gym?.today_session; if (s && !s.finished) { const left = (s.exercises || []).filter((x) => !x.done).length; if (left) out.push(["", `${left} exercise${left === 1 ? "" : "s"} left in ${esc(s.name)}`]); }
+  const b = (D.battery || [])[0]; if (b && b.level <= 25) out.push(["warn", `Phone battery ${b.level}%`]);
+  const due = (D.subs || []).filter((x) => x.next_due <= addDays(t, 2)); if (due.length) out.push(["", `${esc(due[0].merchant)} bill ${due[0].next_due === t ? "today" : "soon"}`]);
+  const c = byDay(D.calls)[t]; if (c?.missed) out.push(["warn", `${c.missed} missed call${c.missed === 1 ? "" : "s"}`]);
+  const over = (D.todos || []).filter((x) => !x.repeat && x.status !== "done" && x.due_date && x.due_date <= t).length; if (over) out.push(["", `${over} task${over === 1 ? "" : "s"} due`]);
+  $("heads").innerHTML = (out.length ? out.slice(0, 5) : [["good", "All on track"]]).map(([k, v]) => `<span class="chip ${k}">${v}</span>`).join("");
+}
+
+// Screen rotation inside Today (the "rotate" switch); tabs only change when you change them.
+const SCENES = [...document.querySelectorAll(".scene")].map((e) => e.dataset.s);
+let scene = 0;
+function showScene(i) {
+  scene = (i + SCENES.length) % SCENES.length;
+  document.querySelectorAll(".scene").forEach((e, j) => e.classList.toggle("on", j === scene));
+  $("sdots").innerHTML = [...document.querySelectorAll(".scene")].map((e, j) => `<button class="${j === scene ? "on" : ""}" data-i="${j}">${e.dataset.t}</button>`).join("");
+  $("sdots").querySelectorAll("button").forEach((bt) => bt.onclick = () => { if (view !== "today") show("today"); showScene(+bt.dataset.i); });
+}
+
+function render() {
+  if (!D) return;
+  const m = model();
+  renderToday(m);
+  for (const f of [headsUp, renderTraining, renderDay, renderPhone, renderMoney]) { try { f(m); } catch (e) { console.error(f.name, e); } }
+  if (view === "week") renderWeek(m);
+  if (view === "year") renderYear(m);
+  $("foot").textContent = `From your phone at ${clock(D.now)} · refreshes every minute`;
+}
+
+function show(v) {
+  view = v;
+  document.querySelectorAll(".view").forEach((e) => e.classList.toggle("on", e.id === "v-" + v));
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  render();
+}
+
+async function load() {
+  if (!key) { $("gate").classList.add("on"); return; }
+  try {
+    const r = await fetch("/data", { headers: { "X-Key": key }, cache: "no-store" });
+    if (r.status === 401) { localStorage.removeItem("lyfra_k"); key = null; $("gate").classList.add("on"); return; }
+    if (!r.ok) throw new Error(r.status);
+    D = await r.json(); $("gate").classList.remove("on"); render();
+  } catch (e) { $("foot").textContent = "Can't reach your phone. Is it on the same Wi-Fi, with the dashboard on?"; }
+}
+
+function tick() {
+  const n = Date.now();
+  $("clock").innerHTML = `<b>${clock(n)}</b><br>${new Intl.DateTimeFormat("en-IN", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(n)}`;
+}
+
+const VIEWS = ["today", "week", "year"];
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => show(b.dataset.v));
+document.querySelectorAll("#yrSeg button").forEach((b) => b.onclick = () => { yrMetric = b.dataset.m; document.querySelectorAll("#yrSeg button").forEach((x) => x.classList.toggle("on", x === b)); renderGrid(model()); });
+const priv = () => { document.body.classList.toggle("private"); localStorage.setItem("lyfra_priv", document.body.classList.contains("private") ? "1" : "0"); $("bPriv").classList.toggle("on", document.body.classList.contains("private")); render(); };
+const cyc = () => { cycle = !cycle; localStorage.setItem("lyfra_cycle", cycle ? "1" : "0"); $("bCycle").classList.toggle("on", cycle); };
+$("bPriv").onclick = priv; $("bCycle").onclick = cyc;
+$("bPriv").classList.toggle("on", document.body.classList.contains("private")); $("bCycle").classList.toggle("on", cycle);
+document.addEventListener("keydown", (e) => {
+  const i = VIEWS.indexOf(view);
+  if (e.key === "ArrowRight") show(VIEWS[(i + 1) % 3]);
+  else if (e.key === "ArrowLeft") show(VIEWS[(i + 2) % 3]);
+  else if (e.key === "ArrowDown") { if (view !== "today") show("today"); showScene(scene + 1); }
+  else if (e.key === "ArrowUp") { if (view !== "today") show("today"); showScene(scene - 1); }
+  else if (e.key === "m" || e.key === "M") priv();
+  else if (e.key === "c" || e.key === "C") cyc();
+});
+window.addEventListener("resize", () => render());
+setInterval(tick, 1000); tick();
+setInterval(load, 60_000); load();
+setInterval(() => { if (cycle && view === "today" && window.innerWidth > 900) showScene(scene + 1); }, 20_000);
+showScene(0);
+</script>
+</body>
+</html>

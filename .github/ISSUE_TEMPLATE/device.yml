@@ -1,0 +1,15 @@
+name: Device report
+description: How Lyfra runs on your phone
+labels: ["device"]
+body:
+  - type: input
+    attributes: { label: Phone and Android version, placeholder: "e.g. Redmi Note 13, Android 14 (HyperOS)" }
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Does collection keep running in the background?
+      options: ["Yes, all day", "Stops after a while", "Stops when the screen is off", "Not sure"]
+  - type: input
+    attributes: { label: Health source, placeholder: "Fitbit, Samsung Health, Google Fit, none…" }
+  - type: textarea
+    attributes: { label: Anything that didn't work }

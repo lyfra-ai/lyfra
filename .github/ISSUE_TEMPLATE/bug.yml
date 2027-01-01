@@ -1,0 +1,13 @@
+name: Bug
+description: Something broke or looks wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes: { label: What happened }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What you expected }
+  - type: input
+    attributes: { label: Phone, Android version and Lyfra version }
+  - type: textarea
+    attributes: { label: Steps to reproduce }

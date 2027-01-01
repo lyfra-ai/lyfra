@@ -1,0 +1,38 @@
+name = "lyfra-relay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+# Only the one production URL; no extra per-version preview addresses.
+preview_urls = false
+
+# Request logs would contain the secret URL path: keep them off.
+[vars]
+# Private repo where report_feedback files signed issues.
+FEEDBACK_REPO = "<owner>/<private-feedback-repo>"
+
+[observability]
+enabled = false
+
+# No database: the Worker only passes messages between Claude and the phone. Nothing about the user
+# is stored in Cloudflare. (The D1 migrations are kept as the schema of the phone's local copy.)
+
+
+
+# Secrets (set with `npx wrangler secret put NAME`, or .dev.vars locally):
+# All optional: a relay without DEVICE_TOKEN belongs to the first phone that connects (see README).
+#   DEVICE_TOKEN  the phone's token, if you want to set it yourself instead
+#   MCP_SECRET    a master key for the AI; needed only for limited keys (scripts/keys.mjs)
+
+# Live mode: the phone keeps a WebSocket here and answers Claude's queries itself.
+# App updates: the latest APK the developer's machine published (app code, not user data).
+[[kv_namespaces]]
+binding = "UPDATES"
+id = "<your KV namespace id: npx wrangler kv namespace create UPDATES>"
+
+[[durable_objects.bindings]]
+name = "PHONE"
+class_name = "PhoneLink"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PhoneLink"]
