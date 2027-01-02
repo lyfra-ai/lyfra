@@ -2,6 +2,13 @@
 
 Notable changes per release. Versions follow [semantic versioning](https://semver.org/); the newest is on top.
 
+## 0.6.7
+
+- Bill reminders: an offer in the same notification ("Up to ₹1000 cashback") is no longer read as the bill amount.
+  A reminder with no bill amount makes a task without an amount.
+- The same bill announced by several apps makes one task, and a bill task closes when a payment of that amount, or
+  a card-bill payment to that card, is recorded from any app or bank SMS.
+
 ## 0.6.6
 
 - Free 2-week trial: **Try free for 2 weeks** on the walkthrough's *Your relay* step and in Settings → AI connection

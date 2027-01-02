@@ -68,6 +68,22 @@ class NotificationParsersTest {
         assertEquals("Payment", r!!.type)
     }
 
+    // A cashback offer in the title is not the bill amount.
+    @Test fun cashbackOfferIsNotTheBillAmount() {
+        val r = p(Kind.PAYMENT, "PhonePe", "Up to ₹1000 cashback on payment", "Your Credit Card Payment bill of ₹3,210.50 is due on 14 Mar 2027")!!
+        assertEquals("BillReminder", r.type)
+        assertEquals("3,210.50", r.fields["amount"])
+        val none = p(Kind.PAYMENT, "PhonePe", "Up to ₹1000 cashback on payment", "Your Credit Card Payment bill is due on 12 Mar 2027")!!
+        assertEquals("BillReminder", none.type)
+        assertNull(none.fields["amount"])
+        assertEquals("12 Mar 2027", none.fields["due"])
+    }
+    @Test fun billReminderCardDigits() {
+        assertEquals("1234", p(Kind.PAYMENT, "CRED", "Card bill", "Your bill of ₹5,430.00 for card ending 1234 is due on 14 Mar")!!.fields["card"])
+        assertEquals("9876", p(Kind.BANK, "City Bank", "Statement", "Total due Rs 2,100 on card XX9876, due by 05/01/2027")!!.fields["card"])
+        assertNull(p(Kind.PAYMENT, "Paytm", "Bill", "Your Credit Card bill of ₹5,430.2 is due on 14 Mar 2027")!!.fields["card"])
+    }
+
     @Test fun billDueDate() {
         val r = p(Kind.PAYMENT, "CRED", "HDFC card bill", "₹12,450 due on 5 Dec. Pay now to avoid late fees")!!
         assertEquals("BillReminder", r.type)

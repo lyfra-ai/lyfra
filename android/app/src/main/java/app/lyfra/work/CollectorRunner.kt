@@ -116,6 +116,8 @@ class CollectorRunner @Inject constructor(
                 r.rows to r.token
             }
         }
+        // Bank SMS read above may have paid a bill that an app reminded about.
+        runCatching { app.lyfra.notes.NotifActions.reconcileBills(context, db, null, now) }.onFailure { Log.w(TAG, "Bill check failed", it) }
     }
 
     suspend fun runCalendarOnly() = lock.withLock {

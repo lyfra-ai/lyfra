@@ -76,7 +76,7 @@ object NotificationParsers {
                 else -> null
             }
             Kind.BANK, Kind.PAYMENT -> {
-                if (isReminder(all)) return ParsedNotif("BillReminder", mapOf("app" to appName, "amount" to amount(all), "due" to dueText(all)))
+                if (isReminder(all)) return ParsedNotif("BillReminder", mapOf("app" to appName, "amount" to billAmount(all), "due" to dueText(all), "card" to cardLast4(all)))
                 if (kind == Kind.PAYMENT && !isPaymentOut(all)) return ParsedNotif("PaymentInfo", mapOf("app" to appName, "amount" to amount(all)))
                 val txn = BankSmsParser.parse(all, relaxed = kind == Kind.PAYMENT) ?: return null
                 ParsedNotif(
@@ -122,6 +122,26 @@ object NotificationParsers {
         ?: if (Regex("over ?due", RegexOption.IGNORE_CASE).containsMatchIn(s)) "overdue" else null
 
     private fun amount(s: String): String? = amountRx.find(s)?.groupValues?.get(1)
+
+    private val promoBefore = rx("(?:up ?to|win|earn|get|save|worth|flat|extra)\\s*$")
+    private val promoAfter = rx("^\\s*(?:cash ?back|off\\b|rewards?|discount|vouchers?|coupons?|back\\b)")
+    private val billBefore = rx("(?:bill(?: amount)?|payment|dues?|amount(?: due)?|outstanding|pay)(?: is| of|:)?\\s*$")
+    /**
+     * The amount a bill reminder asks for. Offers in the same notification ("Up to ₹1000 cashback on payment")
+     * are not the bill: an amount with offer words around it is skipped, and one that follows "bill of" /
+     * "payment of" wins. Null when the reminder names no bill amount.
+     */
+    fun billAmount(s: String): String? {
+        val real = amountRx.findAll(s).filter { m ->
+            !promoBefore.containsMatchIn(s.substring(maxOf(0, m.range.first - 16), m.range.first)) &&
+                !promoAfter.containsMatchIn(s.substring(m.range.last + 1, minOf(s.length, m.range.last + 16)))
+        }.toList()
+        return (real.firstOrNull { billBefore.containsMatchIn(s.substring(maxOf(0, it.range.first - 24), it.range.first)) } ?: real.firstOrNull())?.groupValues?.get(1)
+    }
+
+    private val cardRx = rx("(?:ending(?: with| in)?\\s*|[x*•]{2,}\\s?)(\\d{4})\\b")
+    /** Last four digits of the card or account a reminder is about ("card ending 1234", "XX1234"), when it says. */
+    fun cardLast4(s: String): String? = cardRx.find(s)?.groupValues?.get(1)
 
     private fun restaurantName(s: String, appName: String): String? {
         val m = restaurantRx.find(s) ?: return null

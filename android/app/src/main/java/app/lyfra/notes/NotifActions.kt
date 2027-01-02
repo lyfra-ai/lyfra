@@ -17,6 +17,7 @@ import app.lyfra.core.data.entity.TodoEntity
 import app.lyfra.core.model.LyfraTime
 import app.lyfra.reminders.Reminders
 import app.lyfra.util.BillDue
+import app.lyfra.util.BillMatch
 import app.lyfra.util.Inbox
 import app.lyfra.widget.MessageWidget
 import kotlinx.coroutines.CoroutineScope
@@ -57,8 +58,8 @@ object NotifActions {
         val p = NotificationParsers.parse(kind, appName, title, text) ?: return
         runCatching {
             when (p.type) {
-                "BillReminder" -> if (on(ctx, Feature.BILLS)) billTask(ctx, db, sync, appName, p.fields["amount"], p.fields["due"], ts)
-                "Payment" -> closeBills(ctx, db, sync, appName, ts)
+                "BillReminder" -> if (on(ctx, Feature.BILLS)) billTask(ctx, db, sync, appName, p.fields["amount"], p.fields["due"], ts, p.fields["card"])
+                "Payment" -> { closeBills(ctx, db, sync, appName, ts, p.fields["amount_paise"]?.toLongOrNull()); reconcileBills(ctx, db, sync, ts) }
                 "OrderDelivered" -> {
                     clearLine(ctx, "deliv-$appName")
                     if (kind == Kind.FOOD && on(ctx, Feature.FOOD)) askFood(ctx, appName, p.fields["restaurant"], ts)
@@ -79,7 +80,7 @@ object NotifActions {
 
     private fun slug(s: String) = s.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
-    suspend fun billTask(ctx: Context, db: LyfraDatabase, sync: app.lyfra.sync.RelaySync?, appName: String, amount: String?, dueText: String?, ts: Long) {
+    suspend fun billTask(ctx: Context, db: LyfraDatabase, sync: app.lyfra.sync.RelaySync?, appName: String, amount: String?, dueText: String?, ts: Long, card: String? = null) {
         val today = LocalDate.parse(LyfraTime.localDate(ts))
         val due = BillDue.parse(dueText, today) ?: return // no date, no task: Claude still sees it in search_notifications
         if (due < today.minusDays(3)) return
@@ -87,6 +88,10 @@ object NotifActions {
         if (db.plans().todo(id) != null) return // once per bill, even if the user deleted or finished it
         // An open task for the same app and amount (a reminder that repeats with a new wording) isn't duplicated.
         if (db.plans().allTodos().any { it.linkKind == "bill" && it.linkId == appName && it.status != "done" && !it.deleted && it.title.contains(amount ?: "\u0000") }) return
+        // The same bill announced by another app (CRED, PhonePe, Paytm all remind about one card bill) isn't a second task,
+        // also when the first one is already done or was deleted.
+        val paise = BillMatch.paise(amount)
+        if (db.plans().allTodos().any { it.linkKind == "bill" && BillMatch.sameBill(paise, card, due, BillMatch.paise(it.title), BillMatch.card(it.title), BillMatch.due(it.id)) }) return
         // Remind the day before at 10:00; if that's already past, in half an hour (or 09:00 tomorrow if it's late at night).
         var dueOn = maxOf(today, due.minusDays(1))
         var remind = "10:00"
@@ -101,8 +106,8 @@ object NotifActions {
         val dueLabel = if (dueText == "overdue") "overdue" else "due ${due.dayOfMonth} ${due.month.name.take(3).lowercase().replaceFirstChar(Char::uppercase)}"
         val now = System.currentTimeMillis()
         val t = TodoEntity(
-            id = id, title = "Pay $appName bill" + (amount?.let { " ₹$it" } ?: "") + " ($dueLabel)",
-            description = "From a $appName notification at ${LyfraTime.clock(ts)}. Closes by itself when a payment from $appName shows up.",
+            id = id, title = "Pay $appName bill" + (amount?.let { " ₹$it" } ?: "") + (card?.let { " · card $it" } ?: "") + " ($dueLabel)",
+            description = "From a $appName notification at ${LyfraTime.clock(ts)}. Closes by itself when a payment from $appName, a payment of the same amount, or a payment to that card shows up.",
             status = "todo", dueDate = dueOn.toString(), priority = 1, remindAt = remind, tags = "bill", repeat = null, checklistJson = null,
             linkKind = "bill", linkId = appName, createdAt = now, completedAt = null, deleted = false, updatedAt = now,
             nagEveryMin = 60, maxSnoozes = 2,
@@ -111,11 +116,35 @@ object NotifActions {
         Log.i(TAG, "Bill task $id")
     }
 
-    private suspend fun closeBills(ctx: Context, db: LyfraDatabase, sync: app.lyfra.sync.RelaySync?, appName: String, ts: Long) {
-        db.plans().allTodos().filter { it.linkKind == "bill" && it.linkId == appName && it.status != "done" && !it.deleted && it.createdAt < ts }.forEach { t ->
+    private suspend fun closeBills(ctx: Context, db: LyfraDatabase, sync: app.lyfra.sync.RelaySync?, appName: String, ts: Long, paidPaise: Long? = null) {
+        db.plans().allTodos().filter {
+            it.linkKind == "bill" && it.status != "done" && !it.deleted && it.createdAt < ts &&
+                (it.linkId == appName || (paidPaise != null && BillMatch.paise(it.title) == paidPaise))
+        }.forEach { t ->
             val done = t.copy(status = "done", completedAt = ts, description = (t.description ?: "") + " Paid: $appName payment at ${LyfraTime.clock(ts)}.")
             if (sync != null) Todos.save(ctx, db, sync, done) else db.plans().upsertTodos(listOf(done))
             Nag.stop(ctx, t.id)
+        }
+    }
+
+    /**
+     * Bills against what was actually paid, whichever app or bank reported it: an open bill task closes when a
+     * payment of exactly its amount, or a card-bill payment to its card, was recorded after the reminder.
+     * Open tasks that are the same bill from two apps are merged into the older one.
+     */
+    suspend fun reconcileBills(ctx: Context, db: LyfraDatabase, sync: app.lyfra.sync.RelaySync?, now: Long) {
+        val open = db.plans().allTodos().filter { it.linkKind == "bill" && it.status != "done" && !it.deleted }.sortedBy { it.createdAt }
+        if (open.isEmpty()) return
+        suspend fun put(t: TodoEntity) { if (sync != null) Todos.save(ctx, db, sync, t) else db.plans().upsertTodos(listOf(t)); Nag.stop(ctx, t.id) }
+        val kept = mutableListOf<TodoEntity>()
+        for (t in open) {
+            val twin = kept.firstOrNull { BillMatch.sameBill(BillMatch.paise(t.title), BillMatch.card(t.title), BillMatch.due(t.id), BillMatch.paise(it.title), BillMatch.card(it.title), BillMatch.due(it.id)) }
+            if (twin != null) put(t.copy(deleted = true, updatedAt = now, description = (t.description ?: "") + " Same bill as \"${twin.title}\".")) else kept += t
+        }
+        val txns = db.txns().between(kept.minOf { it.createdAt }, now + 1)
+        for (t in kept) {
+            val paid = txns.firstOrNull { it.ts > t.createdAt && BillMatch.paidBy(BillMatch.paise(t.title), BillMatch.card(t.title), it.amountPaise, it.direction, it.accountLast4) } ?: continue
+            put(t.copy(status = "done", completedAt = paid.ts, updatedAt = now, description = (t.description ?: "") + " Paid: ₹${"%.2f".format(java.util.Locale.ROOT, paid.amountPaise / 100.0)} on ${paid.localDate}" + (paid.bank?.let { " ($it)" } ?: "") + "."))
         }
     }
 
